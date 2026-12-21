@@ -1,0 +1,97 @@
+{
+ "images": [
+  {
+   "file": "web/media/sp-photo-0.jpg",
+   "title": "File:0429 Margao 2006-02-13 12-35-23 (10543308635).jpg",
+   "w": 1600,
+   "h": 1200,
+   "source": "https://upload.wikimedia.org/wikipedia/commons/6/64/0429_Margao_2006-02-13_12-35-23_%2810543308635%29.jpg"
+  },
+  {
+   "file": "web/media/sp-photo-1.jpg",
+   "title": "File:A petrol pump at night near Nandikkara ksrtmun2k24.jpg",
+   "w": 1600,
+   "h": 900,
+   "source": "https://upload.wikimedia.org/wikipedia/commons/3/3a/A_petrol_pump_at_night_near_Nandikkara_ksrtmun2k24.jpg"
+  },
+  {
+   "file": "web/media/sp-photo-2.jpg",
+   "title": "File:Ahmedabad2007-060.JPG",
+   "w": 1600,
+   "h": 1200,
+   "source": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Ahmedabad2007-060.JPG"
+  },
+  {
+   "file": "web/media/sp-photo-3.jpg",
+   "title": "File:Ahmedabad2007-148.JPG",
+   "w": 1600,
+   "h": 1200,
+   "source": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Ahmedabad2007-148.JPG"
+  },
+  {
+   "file": "web/media/sp-photo-4.jpg",
+   "title": "File:Ahmedabad2007-152.JPG",
+   "w": 1600,
+   "h": 1200,
+   "source": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Ahmedabad2007-152.JPG"
+  },
+  {
+   "file": "web/media/sp-photo-5.jpg",
+   "title": "File:Ahmedabad2007-165.JPG",
+   "w": 1600,
+   "h": 1200,
+   "source": "https://upload.wikimedia.org/wikipedia/commons/3/34/Ahmedabad2007-165.JPG"
+  },
+  {
+   "file": "web/media/sp-photo-6.jpg",
+   "title": "File:Ahmedabad2007-395.JPG",
+   "w": 1600,
+   "h": 1200,
+   "source": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Ahmedabad2007-395.JPG"
+  },
+  {
+   "file": "web/media/sp-photo-7.jpg",
+   "title": "File:Bharat Petroleum Fuel Filling Station Thonnakkal (Bp Thonnakkal Bharat Petroleum Corpn Ltd.).jpg",
+   "w": 900,
+   "h": 1600,
+   "source": "https://upload.wikimedia.org/wikipedia/commons/4/48/Bharat_Petroleum_Fuel_Filling_Station_Thonnakkal_%28Bp_Thonnakkal_Bharat_Petroleum_Corpn_Ltd.%29.jpg"
+  },
+  {
+   "file": "web/media/sp-photo-8.jpg",
+   "title": "File:Essar Petrol Bunk 31102016.jpg",
+   "w": 1600,
+   "h": 906,
+   "source": "https://upload.wikimedia.org/wikipedia/commons/1/13/Essar_Petrol_Bunk_31102016.jpg"
+  },
+  {
+   "file": "web/media/sp-photo-9.jpg",
+   "title": "File:Hindustan petroleum station,panaveli,.jpg",
+   "w": 1600,
+   "h": 1600,
+   "source": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Hindustan_petroleum_station%2Cpanaveli%2C.jpg"
+  }
+ ],
+ "videos": [
+  {
+   "file": "web/media/hero-highway-station.mp4",
+   "name": "hero-highway-station",
+   "id": "51797",
+   "source": "https://assets.mixkit.co/videos/51797/51797-720.mp4",
+   "bytes": 1795176
+  },
+  {
+   "file": "web/media/clip-nozzle.mp4",
+   "name": "clip-nozzle",
+   "id": "31961",
+   "source": "https://assets.mixkit.co/videos/31961/31961-720.mp4",
+   "bytes": 415075
+  },
+  {
+   "file": "web/media/clip-filling.mp4",
+   "name": "clip-filling",
+   "id": "20857",
+   "source": "https://assets.mixkit.co/videos/20857/20857-720.mp4",
+   "bytes": 732087
+  }
+ ]
+}
