@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Get a quotation | Standard Petro India</title>
+<meta content="Leading provider of fuel station canopies, PEB structures, and petroleum infrastructure solutions across India." name="description"/>
+<link href="/logo.png" rel="icon"/>
+<link href="/theme/ms.css" rel="stylesheet"/>
+</head>
+<body>
+<a class="ms-skip" href="#main">Skip to main content</a>
+<header class="ms-head"><div class="ms-wrap ms-head-in">
+<a class="ms-logo" href="/"><img alt="" height="24" src="/logo.png" width="24"/><span>Standard Petro</span></a>
+<nav class="ms-nav"><a class="on" href="/">Home</a><a href="/about-us">Company Profile</a><a href="/products-services">Services</a><a href="/portfolio">Portfolio</a><a href="/blog">Blog</a><a href="/certificate">Certificate</a><a href="/careers">Careers</a><a href="/channel-partner">Channel Partner</a><a href="/petrol-pump-construction">Build Process</a><a href="/our-team">Team</a><a href="/contact">Contact</a></nav>
+<div class="ms-head-r"><a class="ms-tel" href="tel:+917389654447">+91 7389654447</a><a class="ms-btn sm" href="/quotation">Get a quote</a></div>
+</div></header>
+<main id="main">
+<section class="ms-hero"><div class="ms-wrap"><div class="ms-hero-copy" style="max-width:860px">
+<p class="ms-eyebrow">Quotation</p>
+<h1 class="ms-h1">Get a canopy quotation in minutes</h1>
+<p class="ms-p">Pick the oil company, enter the canopy size and the estimate is calculated line by line: structure, roofing, false ceiling, fascia and civil scope. Submit it and the PDF quotation is generated for you.</p>
+</div></div></section>
+
+<section class="ms-sec"><div class="ms-wrap">
+<div class="ms-quote">
+  <form class="ms-form ms-quote-form" id="q-form" novalidate>
+    <fieldset class="ms-fs">
+      <legend class="ms-legend">1. Oil company</legend>
+      <div class="ms-radios" id="q-companies"><p class="ms-small">Loading companies…</p></div>
+    </fieldset>
+
+    <fieldset class="ms-fs">
+      <legend class="ms-legend">2. Canopy size</legend>
+      <div class="ms-fields">
+        <label>Width (metres)<input name="width" id="q-width" inputmode="decimal" placeholder="12" required></label>
+        <label>Length (metres)<input name="length" id="q-length" inputmode="decimal" placeholder="18" required></label>
+      </div>
+      <p class="ms-small">Area is calculated automatically. Typical canopies run 8 to 30 m wide and 12 to 40 m long.</p>
+    </fieldset>
+
+    <fieldset class="ms-fs">
+      <legend class="ms-legend">3. Site details</legend>
+      <div class="ms-fields">
+        <label>Petrol pump name<input name="petrolPumpName" required autocomplete="organization"></label>
+        <label>Mobile number<input name="mobile" inputmode="tel" required autocomplete="tel"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        <label>SAP code (optional)<input name="sapCode"></label>
+      </div>
+      <label class="full">Site address<textarea name="address" rows="3" required></textarea></label>
+    </fieldset>
+
+    <div class="ms-cta">
+      <button class="ms-btn" type="button" id="q-calc">Calculate estimate</button>
+      <button class="ms-btn ms-btn-sec" type="submit" id="q-send" disabled>Submit and get PDF</button>
+    </div>
+    <p class="ms-small" id="q-status" role="status"></p>
+  </form>
+
+  <aside class="ms-estimate" id="q-panel" aria-live="polite">
+    <p class="ms-panel-k">Estimate</p>
+    <p class="ms-panel-t" id="q-area">Enter the canopy size</p>
+    <div id="q-lines"></div>
+    <div class="ms-totals" id="q-totals"></div>
+  </aside>
+</div>
+</div></section>
+
+<script>
+(function () {
+  var API = 'https://api.standardpetro.in/api';
+  var cfg = null, companies = [], selected = '', calc = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); };
+
+  function setStatus(msg, kind) {
+    var el = $('q-status');
+    el.textContent = msg || '';
+    el.className = 'ms-small' + (kind === 'err' ? ' ms-err' : kind === 'ok' ? ' ms-ok' : '');
+  }
+
+  fetch(API + '/quotations/config').then(function (r) { return r.json(); }).then(function (d) {
+    cfg = d.data || {};
+    companies = cfg.companies || [];
+    var box = $('q-companies');
+    box.innerHTML = '';
+    companies.forEach(function (c, i) {
+      var id = 'co-' + c.id;
+      var logo = (c.logoUrl || '').replace(/^http:/, 'https:');
+      var wrap = document.createElement('label');
+      wrap.className = 'ms-radio';
+      wrap.innerHTML = '<input type="radio" name="companyId" id="' + id + '" value="' + c.id + '"' + (i === 0 ? ' checked' : '') + '>' +
+        '<span class="ms-radio-body">' + (logo ? '<img src="' + logo + '" alt="" width="28" height="28">' : '') +
+        '<span>' + c.label + '</span></span>';
+      box.appendChild(wrap);
+    });
+    selected = (companies[0] || {}).id || '';
+    box.addEventListener('change', function (e) {
+      if (e.target.name === 'companyId') { selected = e.target.value; calc = null; $('q-send').disabled = true; }
+    });
+  }).catch(function () {
+    $('q-companies').innerHTML = '<p class="ms-small ms-err">Could not load companies. Please call +91 7389654447.</p>';
+  });
+
+  function renderLines(data) {
+    var html = '<table class="ms-table ms-table-lines"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>';
+    (data.lineItems || []).forEach(function (l) {
+      html += '<tr><td><b>' + (l.description || '').slice(0, 120) + '</b></td><td>' + (l.quantity || '') + ' ' + (l.unit || '') +
+        '</td><td>' + (l.complimentary ? 'Complimentary' : money(l.rate)) + '</td><td>' + (l.complimentary ? '—' : money(l.amount)) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    $('q-lines').innerHTML = html;
+    var keys = Object.keys(data).filter(function (k) { return /total|gst|tax|grand/i.test(k) && typeof data[k] === 'number'; });
+    var t = '';
+    keys.forEach(function (k) {
+      var label = k.replace(/([A-Z])/g, ' $1').replace(/^./, function (c) { return c.toUpperCase(); });
+      var val = (/rate/i.test(k) && data[k] < 1) ? (Math.round(data[k] * 100) + '%') : money(data[k]);
+      t += '<div class="ms-total-row"><span>' + label + '</span><b>' + val + '</b></div>';
+    });
+    $('q-totals').innerHTML = t;
+    $('q-area').textContent = (data.area || '') + ' sq m · ' + (data.columnQty || '') + ' columns';
+  }
+
+  $('q-calc').addEventListener('click', function () {
+    var w = parseFloat($('q-width').value), l = parseFloat($('q-length').value);
+    if (!w || !l) { setStatus('Enter canopy width and length in metres.', 'err'); return; }
+    if (!selected) { setStatus('Choose an oil company first.', 'err'); return; }
+    setStatus('Calculating…');
+    fetch(API + '/quotations/calculate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ width: w, length: l, companyId: selected })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.success) throw new Error(d.message || 'Calculation failed');
+      calc = d.data;
+      renderLines(calc);
+      $('q-send').disabled = false;
+      setStatus('Estimate ready. Fill the site details and submit to get the PDF.', 'ok');
+    }).catch(function (e) { setStatus(e.message || 'Calculation failed. Please call +91 7389654447.', 'err'); });
+  });
+
+  $('q-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!calc) { setStatus('Calculate the estimate first.', 'err'); return; }
+    var f = e.target, data = Object.fromEntries(new FormData(f).entries());
+    data.width = Number(data.width); data.length = Number(data.length);
+    data.companyId = selected;
+    data.rsmName = (cfg && cfg.rsm && cfg.rsm.name) || 'Standard Petro Website';
+    data.rsmMobile = (cfg && cfg.rsm && cfg.rsm.mobile) || '+91 7389654447';
+    data.generatePdf = true;
+    setStatus('Submitting…');
+    $('q-send').disabled = true;
+    fetch(API + '/quotations/public', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.success) throw new Error(d.message || 'Submit failed');
+      var pdf = d.data && (d.data.pdfUrl || d.data.pdf || d.data.quotationPdf);
+      setStatus('Quotation submitted. Our team will confirm it on ' + (data.mobile || 'your number') + '.', 'ok');
+      if (pdf) {
+        var a = document.createElement('a');
+        a.href = String(pdf).replace(/^http:/, 'https:');
+        a.textContent = 'Download your quotation PDF';
+        a.className = 'ms-btn';
+        a.style.marginTop = '12px';
+        a.target = '_blank'; a.rel = 'noopener';
+        $('q-status').appendChild(document.createElement('br'));
+        $('q-status').appendChild(a);
+      }
+    }).catch(function (err) {
+      setStatus(err.message || 'Could not submit. Please call +91 7389654447.', 'err');
+      $('q-send').disabled = false;
+    });
+  });
+})();
+</script>
+</main>
+<footer class="ms-foot"><div class="ms-wrap">
+<div class="ms-foot-grid">
+<div><h4>Standard Petro</h4><p class="ms-small">India’s trusted partner for fuel station infrastructure, PEB buildings, and digital commerce solutions since 2014.</p></div>
+<div><h4>Navigation</h4><a href="/">Home</a><a href="/portfolio">Portfolio</a><a href="/certificate">Certificate</a><a href="/blog">Blog</a><a href="/channel-partner">Become a Partner</a><a href="/partner/login">Partner Login</a></div>
+<div><h4>Our platforms</h4><a href="https://thepetroshop.com/">The Petro Shop</a><a href="https://thepetroshop.com/">E-commerce</a></div>
+<div><h4>Contact</h4><a href="tel:+917389654447">+91 7389654447</a><a href="mailto:Info@standardpetro.in">Info@standardpetro.in</a><p class="ms-small">Head Office: 2nd Floor, 4, in front of HDFC Bank, Vishal Nagar, Indore, Madhya Pradesh 452012</p></div>
+</div>
+<div class="ms-foot-bar"><span>© 2026 Standard Petro India Pvt. Ltd.</span><span><a href="/contact">Privacy Policy</a> <a href="/contact">Terms of Use</a></span></div>
+</div></footer>
+<script src="/theme/ms.js" defer></script>
+</body></html>
