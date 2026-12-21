@@ -259,3 +259,8 @@ a:hover{text-decoration:underline}
 .ms-yt-play:hover{background:rgba(12,16,22,.78);transform:translate(-50%,-50%) scale(1.05)}
 .ms-yt-frame:not(.is-paused) .ms-yt-play,.ms-yt-block:not(.is-paused) .ms-yt-play{opacity:.18}
 .ms-yt-frame:not(.is-paused):hover .ms-yt-play,.ms-yt-block:not(.is-paused):hover .ms-yt-play{opacity:1}
+
+/* ---- crop the frame edges so player marks never show ---- */
+.ms-yt-frame{overflow:hidden}
+.ms-yt-frame iframe{width:106%;height:106%;left:-3%;top:-3%}
+.ms-yt iframe{width:106vw;height:59.6vw;min-width:188vh;left:47%;top:47%}
