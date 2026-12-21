@@ -113,3 +113,13 @@ a:hover{text-decoration:underline}
 .ms-form input:focus,.ms-form select:focus,.ms-form textarea:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
 .ms-form .ms-cta{margin-top:22px}
 @media(max-width:680px){.ms-fields{grid-template-columns:1fr}}
+
+/* media */
+.ms-post .ms-fig img{aspect-ratio:16/9;object-fit:cover}
+.ms-card-t a{color:var(--ink)}
+.ms-card-t a:hover{color:var(--blue)}
+.ms-shots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ms-shot{margin:0}
+.ms-shot img{aspect-ratio:4/3;object-fit:cover;border-radius:2px;background:var(--surface)}
+.ms-shot figcaption{margin-top:10px;font-size:13px;color:var(--muted)}
+@media(max-width:760px){.ms-shots{grid-template-columns:1fr}}
