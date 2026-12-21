@@ -220,3 +220,11 @@ a:hover{text-decoration:underline}
 .ms-build-steps b{display:block;font-size:15px;color:var(--ink)}
 .ms-build-steps span{font-size:14px;color:var(--muted)}
 @media(max-width:900px){.ms-build{grid-template-columns:1fr}}
+
+/* ---- canopy build photo ledger ---- */
+.ms-build-shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ms-build-shots .ms-shot{margin:0}
+.ms-build-shots .ms-shot:first-child{grid-column:1 / -1}
+.ms-build-shots .ms-shot img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:2px;display:block;background:#eef0f3}
+.ms-build-shots .ms-shot figcaption{margin-top:8px;font-size:12.5px;color:var(--muted)}
+@media(max-width:600px){.ms-build-shots{grid-template-columns:1fr}}
