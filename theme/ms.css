@@ -230,10 +230,11 @@ a:hover{text-decoration:underline}
 @media(max-width:600px){.ms-build-shots{grid-template-columns:1fr}}
 
 /* ---- youtube band + block ---- */
-.ms-videoband-yt{min-height:560px}
+.ms-videoband-yt{min-height:600px}
 .ms-yt{position:absolute;inset:0;overflow:hidden;background:#0b0f14}
 .ms-yt iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100vw;height:56.25vw;min-height:100%;min-width:177.78vh;border:0}
-.ms-videoband-yt .ms-video-veil{background:linear-gradient(90deg,rgba(6,10,14,.88) 0%,rgba(6,10,14,.62) 42%,rgba(6,10,14,.05) 78%)}
+.ms-videoband-yt .ms-video-veil{background:linear-gradient(90deg,rgba(6,10,14,.80) 0%,rgba(6,10,14,.42) 40%,rgba(6,10,14,0) 72%)}
+.ms-videoband-yt .ms-video-copy h1,.ms-videoband-yt .ms-video-copy p{text-shadow:0 2px 14px rgba(0,0,0,.55)}
 .ms-credit{margin:16px 0 0;font-size:12px;color:rgba(255,255,255,.6);max-width:60ch}
 .ms-yt-block{margin-top:34px}
 .ms-yt-frame{position:relative;width:100%;aspect-ratio:16/9;background:#0b0f14;border-radius:2px;overflow:hidden}
