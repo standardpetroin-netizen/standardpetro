@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Content usage guidance
+Content-Signal: search=yes, ai-train=no
+
+Sitemap: https://standardpetro.in/sitemap.xml
