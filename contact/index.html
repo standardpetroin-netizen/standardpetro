@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact | Standard Petro India</title>
+<meta name="description" content="Contact Standard Petro India: Indore head office, Noida and Pune regional offices.">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/theme/ms.css">
+</head>
+<body>
+<a class="ms-skip" href="#main">Skip to main content</a>
+<header class="ms-head"><div class="ms-wrap ms-head-in">
+  <a class="ms-logo" href="/"><img src="/logo.png" alt="" width="24" height="24"><span>Standard Petro</span></a>
+  <nav class="ms-nav"><a href="/">Home</a><a href="/about-us">Company Profile</a><a href="/products-services">Services</a><a href="/portfolio">Portfolio</a><a href="/blog">Blog</a><a href="/certificate">Certificate</a><a href="/careers">Careers</a><a href="/channel-partner">Channel Partner</a><a href="/our-team">Team</a><a href="/contact" class="on">Contact</a></nav>
+  <div class="ms-head-r"><a class="ms-tel" href="tel:+917389654447">+91 7389654447</a><a class="ms-btn sm" href="/quotation">Get a quote</a></div>
+</div></header>
+<main id="main">
+<section class="ms-hero"><div class="ms-wrap ms-hero-in">
+  <div class="ms-hero-copy">
+    <p class="ms-eyebrow">Standard Petro India Pvt. Ltd.</p>
+    <h1 class="ms-h1">Send Us A Message</h1>
+    <a class="ms-link" href="tel:+91 7389654447">+91 7389654447 <span aria-hidden="true">&#8250;</span></a><a class="ms-link" href="tel:+91 9424694257">+91 9424694257 <span aria-hidden="true">&#8250;</span></a><p class="ms-p">Mon-Fri: 10AM - 7PM</p><p class="ms-p">Sun: 10AM - 1PM</p><a class="ms-link" href="mailto:Info@standardpetro.in">Info@standardpetro.in <span aria-hidden="true">&#8250;</span></a><a class="ms-link" href="mailto:career@standardpetro.in">career@standardpetro.in <span aria-hidden="true">&#8250;</span></a><a class="ms-link" href="mailto:grievance@standardpetro.in">marketing@standardpetro.in <span aria-hidden="true">&#8250;</span></a><p class="ms-p">Head Office</p><p class="ms-p">2nd Floor, 4, in front of HDFC Bank, Vishal Nagar, Indore, Madhya Pradesh 452012</p><p class="ms-p">Regional Office - Noida</p><p class="ms-p">B237, Sector Mu1, Greater Noida, 201310</p><p class="ms-p">Regional Office - Pune</p><p class="ms-p">746/1, Wagholi, Pune-Nagar Road, Pune 412207</p>
+    <div class="ms-cta"><a class="ms-btn" href="/quotation">Make a quotation</a><a class="ms-btn-ghost" href="/contact">Talk to us <span aria-hidden="true">&#8250;</span></a></div>
+  </div>
+  <div class="ms-hero-panel"><img src="/logo.png" alt="Standard Petro India" width="48" height="48"><p class="ms-panel-k">Fuel station infrastructure since 2014</p><p class="ms-panel-t">Canopies &middot; PEB structures &middot; Solar &middot; Civil</p><p class="ms-panel-m">Head office: Indore<br>Regional: Noida &middot; Pune<br><a href="tel:+917389654447">+91 7389654447</a></p><a class="ms-btn" href="/quotation">Get a quotation</a></div>
+</div></section>
+<section class="ms-sec"><div class="ms-wrap"><h2 class="ms-h2">Get in Touch</h2><div class="ms-flow"><p class="ms-p">Fill out the form below and we&#x27;ll respond shortly.</p></div></div></section><section class="ms-sec"><div class="ms-wrap"><h2 class="ms-h2">Find Us on Map</h2><div class="ms-flow"><p class="ms-p">Get directions, visit the office, or leave a Google review.</p><a class="ms-link" href="https://www.google.com/maps/search/?api=1&amp;query=Standard%20Petro%20India%20Pvt.%20Ltd.%20Indore">Get Directions <span aria-hidden="true">&#8250;</span></a><a class="ms-link" href="https://www.google.com/search?q=Standard+Petro+India+Pvt+Ltd+reviews">Leave a Review <span aria-hidden="true">&#8250;</span></a></div></div></section>
+<section class="ms-sec"><div class="ms-wrap">
+<h2 class="ms-h2">Get in touch</h2>
+<p class="ms-p" style="color:#505050;max-width:70ch;margin-bottom:24px">Fill out the form below and we'll respond shortly.</p>
+<form class="ms-form" id="sp-contact" novalidate>
+  <div class="ms-fields">
+    <label>Full Name<input name="name" required autocomplete="name"></label>
+    <label>Contact Number *<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></label>
+    <label>WhatsApp Number<input name="whatsapp" inputmode="tel"></label>
+    <label>Required Products
+      <select name="product">
+        <option>Indian Oil</option><option>Bharat Petroleum</option><option>Hindustan Petroleum</option>
+        <option>Nayara Energy</option><option>JIO BP</option>
+      </select>
+    </label>
+  </div>
+  <label class="full">Message<textarea name="message" rows="5"></textarea></label>
+  <div class="ms-cta"><button class="ms-btn" type="submit">Send message</button>
+  <a class="ms-btn-ghost" href="mailto:Info@standardpetro.in">Or email Info@standardpetro.in</a></div>
+  <p class="ms-small" id="sp-status" role="status"></p>
+</form>
+<script>
+document.getElementById('sp-contact').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, st = document.getElementById('sp-status');
+  const data = Object.fromEntries(new FormData(f).entries());
+  st.textContent = 'Sending…';
+  try {
+    const r = await fetch('https://api.standardpetro.in/api/contact', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    st.textContent = 'Thanks — we have your message and will respond shortly.';
+    f.reset();
+  } catch (err) {
+    st.innerHTML = 'Could not send just now. Please call <a href="tel:+917389654447">+91 7389654447</a> or email <a href="mailto:Info@standardpetro.in">Info@standardpetro.in</a>.';
+  }
+});
+</script>
+</div></section>
+</main>
+<footer class="ms-foot"><div class="ms-wrap">
+  <div class="ms-foot-grid">
+    <div><h4>Standard Petro</h4><p class="ms-small">India’s trusted partner for fuel station infrastructure, PEB buildings, and digital commerce solutions since 2014.</p></div>
+    <div><h4>Navigation</h4><a href="/">Home</a><a href="/portfolio">Portfolio</a><a href="/certificate">Certificate</a><a href="/blog">Blog</a><a href="/channel-partner">Become a Partner</a><a href="/partner/login">Partner Login</a></div>
+    <div><h4>Our platforms</h4><a href="https://thepetroshop.com/">The Petro Shop</a><a href="https://thepetroshop.com/">E-commerce</a></div>
+    <div><h4>Contact</h4><a href="tel:+917389654447">+91 7389654447</a><a href="mailto:Info@standardpetro.in">Info@standardpetro.in</a><p class="ms-small">Head Office: 2nd Floor, 4, in front of HDFC Bank, Vishal Nagar, Indore, Madhya Pradesh 452012</p></div>
+  </div>
+  <div class="ms-foot-bar"><span>© 2026 Standard Petro India Pvt. Ltd.</span><span><a href="/contact">Privacy Policy</a> <a href="/contact">Terms of Use</a></span></div>
+</div></footer>
+</body></html>

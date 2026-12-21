@@ -1,0 +1,16 @@
+# Standard Petro — static marketing pages + the existing app on app.html
+Options -MultiViews
+DirectoryIndex index.html
+RewriteEngine On
+
+# App routes still served by the original single-page app shell
+RewriteRule ^(quotation|admin|admin-login|leads|partner|partner-login|dashboard|notifications|unauthorized|seo|team)(/.*)?$ /app.html [L]
+RewriteRule ^(blog|portfolio)/[^/]+/?$ /app.html [L]
+RewriteRule ^contact/(success|thank-you)/?$ /app.html [L]
+
+# Extensionless marketing URLs -> directory index
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-z0-9-]+)/?$ /$1/index.html [L]
+
+ErrorDocument 404 /404.html
