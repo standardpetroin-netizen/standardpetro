@@ -206,3 +206,17 @@ a:hover{text-decoration:underline}
 .ms-err{color:#a4262c}
 .ms-ok{color:#107c10}
 @media(max-width:1000px){.ms-quote{grid-template-columns:1fr}.ms-estimate{position:static}}
+
+/* ---- canopy build block ---- */
+.ms-sec-alt{background:#f7f8fa}
+.ms-build{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+.ms-build-video{margin:0}
+.ms-build-video video{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:2px;background:#0b0f14;display:block;box-shadow:0 12px 30px rgba(16,24,40,.12)}
+.ms-build-video figcaption{margin-top:10px;font-size:13px;color:var(--muted)}
+.ms-build-steps{list-style:none;counter-reset:b;padding:0;margin:0}
+.ms-build-steps li{counter-increment:b;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid var(--line)}
+.ms-build-steps li:first-child{border-top:1px solid var(--line)}
+.ms-build-steps li:before{content:counter(b,decimal-leading-zero);position:absolute;left:0;top:14px;font-size:13px;font-weight:600;color:var(--blue)}
+.ms-build-steps b{display:block;font-size:15px;color:var(--ink)}
+.ms-build-steps span{font-size:14px;color:var(--muted)}
+@media(max-width:900px){.ms-build{grid-template-columns:1fr}}
