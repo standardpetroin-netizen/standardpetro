@@ -33,3 +33,34 @@
     clips.forEach(function (v) { io.observe(v); });
   }
 })();
+
+/* click to play / pause the controls-free YouTube embeds */
+(function(){
+  var frames = document.querySelectorAll('.ms-yt-frame iframe, .ms-yt-block iframe');
+  frames.forEach(function(f){
+    var wrap = f.closest('.ms-yt-frame') || f.closest('.ms-yt-block');
+    if(!wrap) return;
+    var playing = false;
+    wrap.classList.add('is-paused');
+    var badge = document.createElement('button');
+    badge.className = 'ms-yt-play';
+    badge.type = 'button';
+    badge.setAttribute('aria-label','Play video');
+    badge.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
+    wrap.appendChild(badge);
+    function send(func){
+      try{ f.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:[]}),'https://www.youtube.com'); }catch(e){}
+    }
+    function toggle(e){
+      if(e) e.preventDefault();
+      playing = !playing;
+      send(playing ? 'playVideo' : 'pauseVideo');
+      wrap.classList.toggle('is-paused', !playing);
+      badge.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
+      badge.innerHTML = playing
+        ? '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
+    }
+    badge.addEventListener('click', toggle);
+  });
+})();
