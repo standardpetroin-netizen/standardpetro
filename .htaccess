@@ -10,6 +10,10 @@ RewriteRule ^partner/dashboard/?$ /partner/dashboard/index.html [L]
 RewriteRule ^partner/quotation/?$ /partner/quotation/new [R=302,L]
 RewriteRule ^partner/quotation/new/?$ /partner/quotation/index.html [L]
 
+# Public client estimate share links — static page, token read from the URL
+RewriteRule ^estimate/?$ /estimate/index.html [L]
+RewriteRule ^estimate/[^/]+/?$ /estimate/index.html [L]
+
 # App routes still served by the original single-page app shell
 RewriteRule ^(admin|admin-login|leads|partner-login|dashboard|notifications|unauthorized|seo|team)(/.*)?$ /app.html [L]
 RewriteRule ^(blog|portfolio)/[^/]+/?$ /app.html [L]

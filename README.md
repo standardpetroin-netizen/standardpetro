@@ -40,14 +40,23 @@ the same API at `https://api.standardpetro.in/api` and the same `partnerToken` /
 
 Shared script: `partner/portal.js` (API helper, auth guard, formatting, toast).
 
+## Client estimate page (static, new design)
+
+`/estimate/<token>` (the link a partner or the team shares on WhatsApp) is also a static page
+now: `estimate/index.html` + `estimate/estimate.js`, using `theme/ms.css` and
+`theme/portal.css`. It reads the token from the URL and calls
+`GET /quotations/public/<token>`, then shows the pump name, company and reference, address,
+canopy size, line items with subtotal, GST and grand total, payment schedule, RSM contact,
+and Download PDF / WhatsApp / Copy link / New quotation actions.
+
 ## The app is still here
 
 The original single-page app shell is kept as `app.html` with its bundle in `assets/`.
-`.htaccess` sends the app's own routes (`/quotation`, `/admin*`, `/leads*`, `/estimate/*`,
-`/blog/<slug>`, `/portfolio/<slug>`) to it, so the public quotation calculator, estimate
-page and admin keep working while the marketing pages and partner portal are the new
-static ones. `.htaccess` routes `/partner`, `/partner/login`, `/partner/dashboard` and
-`/partner/quotation/new` to the new static partner pages.
+`.htaccess` sends the app's own routes (`/quotation`, `/admin*`, `/leads*`,
+`/blog/<slug>`, `/portfolio/<slug>`) to it, so the public quotation calculator and admin
+keep working while the marketing pages, partner portal and client estimate page are the
+new static ones. `.htaccess` routes `/partner`, `/partner/login`, `/partner/dashboard`,
+`/partner/quotation/new` and `/estimate/<token>` to the new static pages.
 
 ## Deploying
 

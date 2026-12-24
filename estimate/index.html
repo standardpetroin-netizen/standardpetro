@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Client Estimate | Standard Petro India</title>
+<meta name="description" content="Canopy quotation estimate from Standard Petro India."/>
+<link rel="icon" href="/logo.png"/>
+<link rel="stylesheet" href="/theme/ms.css"/>
+<link rel="stylesheet" href="/theme/portal.css"/>
+</head>
+<body>
+<a class="ms-skip" href="#main">Skip to main content</a>
+<header class="ms-head"><div class="ms-wrap ms-head-in">
+  <a class="ms-logo" href="/"><img src="/logo.png" alt="" width="24" height="24"><span>Standard Petro</span></a>
+  <nav class="ms-nav"><a href="/">Home</a><a href="/about-us">Company Profile</a><a href="/products-services">Services</a><a href="/portfolio">Portfolio</a><a href="/blog">Blog</a><a href="/certificate">Certificate</a><a href="/careers">Careers</a><a href="/channel-partner">Channel Partner</a><a href="/petrol-pump-construction">Build Process</a><a href="/our-team">Team</a><a href="/contact">Contact</a></nav>
+  <div class="ms-head-r"><a class="ms-tel" href="tel:+917389654447">+91 7389654447</a><a class="ms-btn sm" href="/quotation">Get a quote</a></div>
+</div></header>
+
+<main id="main" class="pt-main">
+  <div class="ms-wrap">
+    <div id="estLoading" class="pt-est-state">
+      <p><span class="pt-spin dark"></span>Loading estimate…</p>
+    </div>
+
+    <div id="estError" class="pt-est-state" hidden>
+      <h1>Estimate not available</h1>
+      <p id="estErrorMsg">This estimate link is invalid or has expired.</p>
+      <div class="pt-actions">
+        <a class="ms-btn" href="/quotation">Get a new quotation</a>
+        <a class="ms-btn ms-btn-sec" href="/contact">Contact us</a>
+      </div>
+    </div>
+
+    <div id="estBody" hidden>
+      <div class="pt-est-head">
+        <p class="pt-eyebrow">Standard Petro India · Client estimate</p>
+        <h1 class="pt-h1" id="estPump">—</h1>
+        <p class="pt-est-meta"><b id="estCompany">—</b> · Ref <b id="estRef">—</b></p>
+      </div>
+
+      <div class="pt-est-grid">
+        <div class="pt-est-main">
+          <div class="pt-est-sec pt-est-pair">
+            <div>
+              <p class="pt-est-k">Address</p>
+              <p class="pt-est-v" id="estAddress">—</p>
+            </div>
+            <div>
+              <p class="pt-est-k">Canopy size</p>
+              <p class="pt-est-v" id="estSize">—</p>
+            </div>
+          </div>
+
+          <div class="pt-est-sec">
+            <p class="pt-est-k" style="margin-bottom:10px">Line items</p>
+            <div class="pt-est-tablewrap">
+              <table class="pt-qtable">
+                <thead>
+                  <tr><th class="c" style="width:36px">#</th><th>Description</th><th class="r" style="width:104px">Qty</th><th class="r" style="width:120px">Amount</th></tr>
+                </thead>
+                <tbody id="estItems"></tbody>
+                <tfoot>
+                  <tr id="estSubRow"><td colspan="3" class="r">Subtotal</td><td class="r" id="estSub">—</td></tr>
+                  <tr id="estGstRow"><td colspan="3" class="r" id="estGstLabel">GST @ 18%</td><td class="r" id="estGst">—</td></tr>
+                  <tr class="total"><td colspan="3" class="r">Grand total</td><td class="r" id="estGrand">—</td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="pt-est-sec" id="estMileSec" hidden>
+            <p class="pt-est-k" style="margin-bottom:10px">Payment schedule</p>
+            <ul class="pt-est-miles" id="estMiles"></ul>
+          </div>
+        </div>
+
+        <aside class="pt-est-side">
+          <div class="pt-est-total">
+            <p class="pt-est-k" id="estTotalLabel">Grand total (incl. GST 18%)</p>
+            <p class="pt-est-total-v" id="estTotal">—</p>
+            <div class="pt-est-actions">
+              <a class="ms-btn" id="estPdf" href="#" target="_blank" rel="noreferrer" hidden>
+                <svg class="pt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:7px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                Download PDF
+              </a>
+              <a class="ms-btn ms-btn-sec" id="estWa" href="#" target="_blank" rel="noreferrer" hidden>WhatsApp</a>
+              <button class="ms-btn ms-btn-sec" id="estCopy" type="button">Copy link</button>
+              <a class="ms-btn ms-btn-sec" href="/quotation">New quotation</a>
+            </div>
+          </div>
+          <div class="pt-est-rsm" id="estRsm" hidden>
+            <p class="pt-est-k">Your RSM</p>
+            <b id="estRsmName"></b>
+            <p id="estRsmPhoneWrap"><a id="estRsmPhone" href="#"></a></p>
+          </div>
+        </aside>
+      </div>
+
+      <p class="pt-est-note">This estimate is indicative. Final terms per signed agreement with Standard Petro India.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="ms-foot"><div class="ms-wrap">
+  <div class="ms-foot-grid">
+    <div><h4>Standard Petro</h4><p class="ms-small">India’s trusted partner for fuel station infrastructure, PEB buildings, and digital commerce solutions since 2014.</p></div>
+    <div><h4>Navigation</h4><a href="/">Home</a><a href="/portfolio">Portfolio</a><a href="/certificate">Certificate</a><a href="/blog">Blog</a><a href="/channel-partner">Become a Partner</a><a href="/petrol-pump-construction">How a canopy is built</a><a href="/partner/login">Partner Login</a></div>
+    <div><h4>Our platforms</h4><a href="https://thepetroshop.com/">The Petro Shop</a><a href="https://thepetroshop.com/">E-commerce</a></div>
+    <div><h4>Contact</h4><a href="tel:+917389654447">+91 7389654447</a><a href="mailto:Info@standardpetro.in">Info@standardpetro.in</a><p class="ms-small">Head Office: 2nd Floor, 4, in front of HDFC Bank, Vishal Nagar, Indore, Madhya Pradesh 452012</p></div>
+  </div>
+  <div class="ms-foot-bar"><span>© 2026 Standard Petro India Pvt. Ltd.</span><span><a href="/contact">Privacy Policy</a> <a href="/contact">Terms of Use</a></span></div>
+</div></footer>
+<script src="/estimate/estimate.js"></script>
+</body>
+</html>
