@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Create Quotation | Standard Petro Partner Portal</title>
+<meta name="description" content="Create a canopy quotation for your client from the Standard Petro India channel partner portal."/>
+<link rel="icon" href="/logo.png"/>
+<link rel="stylesheet" href="/theme/ms.css"/>
+<link rel="stylesheet" href="/theme/portal.css"/>
+</head>
+<body>
+<a class="ms-skip" href="#main">Skip to main content</a>
+<header class="ms-head"><div class="ms-wrap ms-head-in">
+  <a class="ms-logo" href="/"><img src="/logo.png" alt="" width="24" height="24"><span>Standard Petro</span></a>
+  <nav class="ms-nav"><a href="/">Home</a><a href="/about-us">Company Profile</a><a href="/products-services">Services</a><a href="/portfolio">Portfolio</a><a href="/blog">Blog</a><a href="/certificate">Certificate</a><a href="/careers">Careers</a><a href="/channel-partner" class="on">Channel Partner</a><a href="/petrol-pump-construction">Build Process</a><a href="/our-team">Team</a><a href="/contact">Contact</a></nav>
+  <div class="ms-head-r"><a class="ms-tel" href="tel:+917389654447">+91 7389654447</a><a class="ms-btn sm" href="/quotation">Get a quote</a></div>
+</div></header>
+
+<div class="pt-bar"><div class="ms-wrap pt-bar-in">
+  <span class="pt-bar-k">Partner Portal</span>
+  <nav class="pt-tabs" aria-label="Partner portal">
+    <a class="pt-tab" href="/partner/dashboard">Dashboard</a>
+    <a class="pt-tab on" href="/partner/quotation/new" aria-current="page">New quotation</a>
+  </nav>
+  <div class="pt-bar-r">
+    <div class="pt-user"><b data-pt-name>Partner</b><span data-pt-company></span></div>
+    <button class="ms-btn ms-btn-sec sm" id="ptSignOut" type="button">Sign out</button>
+  </div>
+</div></div>
+
+<main id="main" class="pt-main">
+  <div class="ms-wrap">
+    <div class="pt-narrow">
+      <p class="pt-back"><a href="/partner/dashboard"><span aria-hidden="true">&#8249;</span> Back to dashboard</a></p>
+
+      <div class="pt-pagehead">
+        <div>
+          <p class="pt-eyebrow">Channel Partner</p>
+          <h1 class="pt-h1">Create quotation</h1>
+          <p class="pt-sub">Build a canopy estimate for your client. Your name and phone appear as RSM on the quotation PDF.</p>
+        </div>
+      </div>
+
+      <div class="pt-stepper" id="stepper" role="tablist" aria-label="Quotation steps">
+        <button class="pt-stepbtn on" type="button" data-step="0"><span class="n">1</span><span><span class="l">Details</span><span class="h">Pump &amp; contact</span></span></button>
+        <button class="pt-stepbtn" type="button" data-step="1" disabled><span class="n">2</span><span><span class="l">Company</span><span class="h">Oil brand</span></span></button>
+        <button class="pt-stepbtn" type="button" data-step="2" disabled><span class="n">3</span><span><span class="l">Size</span><span class="h">Canopy m × m</span></span></button>
+        <button class="pt-stepbtn" type="button" data-step="3" disabled><span class="n">4</span><span><span class="l">Preview</span><span class="h">Review rates</span></span></button>
+        <button class="pt-stepbtn" type="button" data-step="4" disabled><span class="n">5</span><span><span class="l">Done</span><span class="h">PDF &amp; share</span></span></button>
+      </div>
+
+      <div id="qmsg" class="pt-alert error" role="alert" hidden></div>
+
+      <!-- Step 1: details -->
+      <section class="pt-panel pt-form" id="panel-0">
+        <h2>Pump &amp; contact details</h2>
+        <p class="pt-lead">Mobile and address print on the quotation — please enter them correctly.</p>
+        <div class="pt-grid2">
+          <div class="pt-field" data-fieldwrap="petrolPumpName">
+            <label for="qPump">Petrol pump name <span class="req">*</span></label>
+            <input id="qPump" type="text" placeholder="e.g. UMIYA PETROLEUM" autocomplete="off"/>
+            <p class="pt-fielderr" hidden></p>
+          </div>
+          <div class="pt-field" data-fieldwrap="mobile">
+            <label for="qMobile">Mobile number <span class="req">*</span></label>
+            <input id="qMobile" type="tel" inputmode="numeric" placeholder="9876543210" autocomplete="off"/>
+            <p class="pt-hint">10-digit Indian mobile (starts with 6–9). Used on the PDF and WhatsApp.</p>
+            <p class="pt-fielderr" hidden></p>
+          </div>
+        </div>
+        <div class="pt-field" data-fieldwrap="address">
+          <label for="qAddress">Full pump address <span class="req">*</span></label>
+          <textarea id="qAddress" rows="3" placeholder="Pump name, road, city, state, PIN code"></textarea>
+          <p class="pt-hint">Include city, district and PIN — shown on the quotation PDF.</p>
+          <p class="pt-fielderr" hidden></p>
+        </div>
+        <div class="pt-grid2">
+          <div class="pt-field" data-fieldwrap="email">
+            <label for="qEmail">Email (optional)</label>
+            <input id="qEmail" type="email" placeholder="for PDF copy / email share" autocomplete="off"/>
+            <p class="pt-fielderr" hidden></p>
+          </div>
+          <div class="pt-field" data-fieldwrap="sapCode">
+            <label for="qSap">SAP code (optional)</label>
+            <input id="qSap" type="text" placeholder="if applicable" autocomplete="off"/>
+          </div>
+        </div>
+        <div class="pt-rsmline">
+          <svg class="pt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span id="rsmLine">RSM on PDF: <b>—</b></span>
+        </div>
+      </section>
+
+      <!-- Step 2: company -->
+      <section class="pt-panel" id="panel-1" hidden>
+        <h2>Select oil company</h2>
+        <p class="pt-lead">Rates and PDF layout come from the company template (IOCL 15-line format).</p>
+        <div id="coLoading" class="pt-loading" style="padding:24px 0"><span class="pt-spin dark"></span>Loading companies…</div>
+        <div id="coErr" class="pt-alert error" role="alert" hidden></div>
+        <div class="pt-co-grid" id="coGrid"></div>
+      </section>
+
+      <!-- Step 3: size -->
+      <section class="pt-panel pt-form" id="panel-2" hidden>
+        <h2>Canopy size (metres)</h2>
+        <p class="pt-lead">Area auto-calculates line items (cable, lights, columns).</p>
+        <div class="pt-presets" id="presets"></div>
+        <div class="pt-sizegrid pt-grid2">
+          <div class="pt-field" data-fieldwrap="width">
+            <label for="qWidth">Width (m) <span class="req">*</span></label>
+            <input id="qWidth" type="number" min="1" inputmode="decimal" placeholder="12"/>
+            <p class="pt-fielderr" hidden></p>
+          </div>
+          <div class="pt-field" data-fieldwrap="length">
+            <label for="qLength">Length (m) <span class="req">*</span></label>
+            <input id="qLength" type="number" min="1" inputmode="decimal" placeholder="16"/>
+            <p class="pt-fielderr" hidden></p>
+          </div>
+        </div>
+        <div class="pt-arealine" id="areaLine" hidden></div>
+      </section>
+
+      <!-- Step 4: preview -->
+      <section class="pt-panel" id="panel-3" hidden>
+        <h2 id="prevTitle">Preview</h2>
+        <p class="pt-lead">Review the line items and totals before generating the PDF.</p>
+        <div class="pt-tiles">
+          <div class="pt-tile"><span>Area</span><b id="pvArea">—</b></div>
+          <div class="pt-tile"><span>Subtotal</span><b id="pvSubtotal">—</b></div>
+          <div class="pt-tile"><span>Grand total</span><b id="pvTotal">—</b></div>
+        </div>
+        <div class="pt-qscroll">
+          <table class="pt-qtable">
+            <thead><tr><th class="c" style="width:36px">#</th><th>Description</th><th class="r" style="width:70px">Qty</th><th class="c" style="width:56px">Unit</th><th class="r" style="width:90px">Rate</th><th class="r" style="width:110px">Amount</th></tr></thead>
+            <tbody id="pvBody"></tbody>
+            <tfoot>
+              <tr><td colspan="5" class="r">Subtotal</td><td class="r" id="pvSub">—</td></tr>
+              <tr><td colspan="5" class="r" id="pvGstLabel">GST @ 18%</td><td class="r" id="pvGst">—</td></tr>
+              <tr class="total"><td colspan="5" class="r">Grand total</td><td class="r" id="pvGrand">—</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- Step 5: done -->
+      <section class="pt-panel" id="panel-4" hidden>
+        <div class="pt-done">
+          <div class="pt-done-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h2>Quotation ready</h2>
+          <p class="pt-ref" id="dnRef"></p>
+          <p class="pt-note" id="dnNote"></p>
+          <div class="pt-done-actions">
+            <a class="ms-btn" id="dnPdf" href="#" target="_blank" rel="noreferrer" hidden>
+              <svg class="pt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:7px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+              Download PDF
+            </a>
+            <a class="ms-btn ms-btn-sec" id="dnWaShare" href="#" target="_blank" rel="noreferrer" hidden>Share on WhatsApp</a>
+            <a class="ms-btn ms-btn-sec" id="dnWaClient" href="#" target="_blank" rel="noreferrer" hidden>WhatsApp to client</a>
+            <button class="ms-btn ms-btn-sec" id="dnMore" type="button">More apps</button>
+          </div>
+          <p class="pt-sharing" id="dnSharing" hidden>Preparing share links…</p>
+          <p class="pt-esturl" id="dnUrl" hidden></p>
+          <p class="pt-contact" id="dnContact"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div class="pt-qfoot" id="qfoot">
+  <div class="ms-wrap"><div class="pt-qfoot-in pt-narrow">
+    <button class="ms-btn ms-btn-sec" id="btnBack" type="button" hidden><span aria-hidden="true" style="margin-right:6px">&#8249;</span> Back</button>
+    <span style="flex:1"></span>
+    <button class="ms-btn" id="btnNext" type="button">Continue <span aria-hidden="true" style="margin-left:6px">&#8250;</span></button>
+    <button class="ms-btn" id="btnGen" type="button" hidden>Generate PDF</button>
+  </div></div>
+</div>
+
+<footer class="ms-foot"><div class="ms-wrap">
+  <div class="ms-foot-grid">
+    <div><h4>Standard Petro</h4><p class="ms-small">India’s trusted partner for fuel station infrastructure, PEB buildings, and digital commerce solutions since 2014.</p></div>
+    <div><h4>Navigation</h4><a href="/">Home</a><a href="/portfolio">Portfolio</a><a href="/certificate">Certificate</a><a href="/blog">Blog</a><a href="/channel-partner">Become a Partner</a><a href="/petrol-pump-construction">How a canopy is built</a><a href="/partner/login">Partner Login</a></div>
+    <div><h4>Our platforms</h4><a href="https://thepetroshop.com/">The Petro Shop</a><a href="https://thepetroshop.com/">E-commerce</a></div>
+    <div><h4>Contact</h4><a href="tel:+917389654447">+91 7389654447</a><a href="mailto:Info@standardpetro.in">Info@standardpetro.in</a><p class="ms-small">Head Office: 2nd Floor, 4, in front of HDFC Bank, Vishal Nagar, Indore, Madhya Pradesh 452012</p></div>
+  </div>
+  <div class="ms-foot-bar"><span>© 2026 Standard Petro India Pvt. Ltd.</span><span><a href="/contact">Privacy Policy</a> <a href="/contact">Terms of Use</a></span></div>
+</div></footer>
+<script src="/partner/portal.js"></script>
+<script src="/partner/quotation/quotation.js"></script>
+</body>
+</html>

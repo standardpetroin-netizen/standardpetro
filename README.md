@@ -25,12 +25,29 @@ every page: `theme/ms.css`. No webfont requests, no gradients, no photo hero.
 | `/our-team` | `our-team/index.html` |
 | `/contact` | `contact/index.html` (form posts to `https://api.standardpetro.in/api/contact`) |
 
+## Channel Partner portal (static, new design)
+
+The partner area is no longer served by the old app shell. It is rebuilt as static pages in
+the same Microsoft.com design language, using `theme/ms.css` plus `theme/portal.css`, with
+the same API at `https://api.standardpetro.in/api` and the same `partnerToken` /
+`partnerData` localStorage keys, so existing partner logins keep working.
+
+| URL | File | What it does |
+| --- | --- | --- |
+| `/partner/login` | `partner/login/index.html` | Sign in (`POST /channel-partners/login`), signed-out and session-expired messages |
+| `/partner/dashboard` | `partner/dashboard/index.html` | Lead stats and earnings, lead table with status filters, create new lead (`POST /leads`), side visit report (`PUT /leads/my-leads/:id/side-visit-report`), notifications, sign out |
+| `/partner/quotation/new` | `partner/quotation/index.html` | 5-step quotation wizard: pump & contact details, oil company (`/quotations/config`), canopy size + presets (`/quotations/calculate`), preview, PDF + share (`POST /quotations`, `POST /quotations/:id/share`) |
+
+Shared script: `partner/portal.js` (API helper, auth guard, formatting, toast).
+
 ## The app is still here
 
 The original single-page app shell is kept as `app.html` with its bundle in `assets/`.
-`.htaccess` sends the app's own routes (`/quotation`, `/partner/*`, `/admin*`, `/leads*`,
-`/blog/<slug>`, `/portfolio/<slug>`) to it, so the quotation calculator, partner portal and
-admin keep working while the marketing pages are the new static ones.
+`.htaccess` sends the app's own routes (`/quotation`, `/admin*`, `/leads*`, `/estimate/*`,
+`/blog/<slug>`, `/portfolio/<slug>`) to it, so the public quotation calculator, estimate
+page and admin keep working while the marketing pages and partner portal are the new
+static ones. `.htaccess` routes `/partner`, `/partner/login`, `/partner/dashboard` and
+`/partner/quotation/new` to the new static partner pages.
 
 ## Deploying
 

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Partner Dashboard | Standard Petro India</title>
+<meta name="description" content="Standard Petro India channel partner dashboard: leads, side visit reports and quotations."/>
+<link rel="icon" href="/logo.png"/>
+<link rel="stylesheet" href="/theme/ms.css"/>
+<link rel="stylesheet" href="/theme/portal.css"/>
+</head>
+<body>
+<a class="ms-skip" href="#main">Skip to main content</a>
+<header class="ms-head"><div class="ms-wrap ms-head-in">
+  <a class="ms-logo" href="/"><img src="/logo.png" alt="" width="24" height="24"><span>Standard Petro</span></a>
+  <nav class="ms-nav"><a href="/">Home</a><a href="/about-us">Company Profile</a><a href="/products-services">Services</a><a href="/portfolio">Portfolio</a><a href="/blog">Blog</a><a href="/certificate">Certificate</a><a href="/careers">Careers</a><a href="/channel-partner" class="on">Channel Partner</a><a href="/petrol-pump-construction">Build Process</a><a href="/our-team">Team</a><a href="/contact">Contact</a></nav>
+  <div class="ms-head-r"><a class="ms-tel" href="tel:+917389654447">+91 7389654447</a><a class="ms-btn sm" href="/quotation">Get a quote</a></div>
+</div></header>
+
+<div class="pt-bar"><div class="ms-wrap pt-bar-in">
+  <span class="pt-bar-k">Partner Portal</span>
+  <nav class="pt-tabs" aria-label="Partner portal">
+    <a class="pt-tab on" href="/partner/dashboard" aria-current="page">Dashboard</a>
+    <a class="pt-tab" href="/partner/quotation/new">New quotation</a>
+  </nav>
+  <div class="pt-bar-r">
+    <div class="pt-notif">
+      <button class="pt-bell" id="bellBtn" type="button" aria-label="Notifications" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="pt-dot" id="bellDot"></span>
+      </button>
+      <div class="pt-notif-panel" id="notifPanel" role="dialog" aria-label="Notifications">
+        <div class="pt-notif-h">Notifications</div>
+        <div class="pt-notif-list" id="notifList"><div class="pt-notif-none">Loading…</div></div>
+      </div>
+    </div>
+    <div class="pt-user"><b data-pt-name>Partner</b><span data-pt-company></span></div>
+    <button class="ms-btn ms-btn-sec sm" id="ptSignOut" type="button">Sign out</button>
+  </div>
+</div></div>
+
+<main id="main" class="pt-main">
+  <div class="ms-wrap">
+    <div class="pt-pagehead">
+      <div>
+        <p class="pt-eyebrow">Channel Partner</p>
+        <h1 class="pt-h1">Welcome back, <span data-pt-name>Partner</span></h1>
+        <p class="pt-sub">Track your leads, side visits and earnings here.</p>
+      </div>
+      <div class="pt-actions">
+        <a class="ms-btn" href="/partner/quotation/new">
+          <svg class="pt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:7px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+          New quotation
+        </a>
+        <button class="ms-btn ms-btn-sec" id="btnNewLead" type="button">
+          <svg class="pt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:7px"><path d="M12 5v14M5 12h14"/></svg>
+          Create new lead
+        </button>
+      </div>
+    </div>
+
+    <div id="loadErr" class="pt-alert error" role="alert" hidden></div>
+
+    <div id="dashLoading" class="pt-loading"><span class="pt-spin dark"></span>Loading your dashboard…</div>
+
+    <div id="dashBody" hidden>
+      <section class="pt-stats" aria-label="Lead summary">
+        <div class="pt-stat"><p class="pt-stat-k">Total leads</p><p class="pt-stat-v" id="stTotal">0</p><small>All leads assigned to you</small></div>
+        <div class="pt-stat"><p class="pt-stat-k">Pending</p><p class="pt-stat-v" id="stPending">0</p><small>New or pending</small></div>
+        <div class="pt-stat"><p class="pt-stat-k">In progress</p><p class="pt-stat-v" id="stProgress">0</p><small>Being processed</small></div>
+        <div class="pt-stat"><p class="pt-stat-k">Completed</p><p class="pt-stat-v" id="stCompleted">0</p><small>Closed successfully</small></div>
+        <div class="pt-stat earn"><p class="pt-stat-k">Total earnings</p><p class="pt-stat-v" id="stEarn">₹0</p><small>Commission credited</small></div>
+      </section>
+
+      <section class="pt-card" aria-label="Lead management">
+        <div class="pt-card-h">
+          <h2 class="pt-card-t">Lead management</h2>
+          <div class="pt-filters" id="filters" role="tablist" aria-label="Filter leads by status">
+            <button class="pt-filter on" type="button" data-filter="all">All <span class="n"></span></button>
+            <button class="pt-filter" type="button" data-filter="New">New <span class="n"></span></button>
+            <button class="pt-filter" type="button" data-filter="Pending">Pending <span class="n"></span></button>
+            <button class="pt-filter" type="button" data-filter="In Progress">In Progress <span class="n"></span></button>
+            <button class="pt-filter" type="button" data-filter="Processing">Processing <span class="n"></span></button>
+            <button class="pt-filter" type="button" data-filter="Completed">Completed <span class="n"></span></button>
+          </div>
+        </div>
+        <div class="pt-tablewrap">
+          <table class="pt-table">
+            <thead>
+              <tr><th>Client</th><th>Service &amp; location</th><th>Status</th><th>Side visit report</th><th class="r">Action</th></tr>
+            </thead>
+            <tbody id="leadsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- Create new lead -->
+<div class="pt-modal" id="newLeadModal" role="dialog" aria-modal="true" aria-labelledby="nlTitle">
+  <div class="pt-veil" data-close></div>
+  <form class="pt-dialog pt-form" id="newLeadForm" novalidate>
+    <div class="pt-dialog-h">
+      <h3 id="nlTitle">Create new lead</h3>
+      <button class="pt-x" type="button" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="pt-dialog-b">
+      <div id="nlErr" class="pt-alert error" role="alert" hidden></div>
+      <div class="pt-grid2">
+        <div class="pt-field"><label for="nlName">Client name <span class="req">*</span></label><input id="nlName" type="text" required placeholder="Enter client name" autocomplete="off"/></div>
+        <div class="pt-field"><label for="nlPhone">Phone number <span class="req">*</span></label><input id="nlPhone" type="tel" required placeholder="Enter phone number" autocomplete="off"/></div>
+      </div>
+      <div class="pt-grid2">
+        <div class="pt-field"><label for="nlPump">Pump name (optional)</label><input id="nlPump" type="text" placeholder="Enter petrol pump name" autocomplete="off"/></div>
+        <div class="pt-field"><label for="nlCity">City / location <span class="req">*</span></label><input id="nlCity" type="text" required placeholder="Enter city" autocomplete="off"/></div>
+      </div>
+      <div class="pt-field"><label for="nlAddress">Full address</label><textarea id="nlAddress" rows="2" placeholder="Enter complete address"></textarea></div>
+      <div class="pt-field">
+        <label for="nlService">Service interested in <span class="req">*</span></label>
+        <select id="nlService" required>
+          <option value="">Select service</option>
+          <option value="Solar Installation">Solar Installation</option>
+          <option value="EV Charging">EV Charging</option>
+          <option value="Automation">Automation</option>
+          <option value="Maintenance">Maintenance</option>
+        </select>
+      </div>
+      <div class="pt-field" style="margin-bottom:0"><label for="nlMessage">Message / notes</label><textarea id="nlMessage" rows="3" placeholder="Additional details…"></textarea></div>
+    </div>
+    <div class="pt-dialog-f">
+      <button class="ms-btn ms-btn-sec" type="button" data-close>Cancel</button>
+      <button class="ms-btn" type="submit" id="nlBtn">Create lead</button>
+    </div>
+  </form>
+</div>
+
+<!-- Side visit report -->
+<div class="pt-modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+  <div class="pt-veil" data-close></div>
+  <form class="pt-dialog pt-form" id="reportForm" novalidate>
+    <div class="pt-dialog-h">
+      <h3 id="rpTitle">Submit side visit report</h3>
+      <button class="pt-x" type="button" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="pt-dialog-b">
+      <div class="pt-summary" id="rpSummary"></div>
+      <input type="hidden" id="rpId"/>
+      <div class="pt-field"><label for="rpReason">Reason (optional)</label><input id="rpReason" type="text" placeholder="e.g. Site closed / Not reachable / Completed inspection"/></div>
+      <div class="pt-field"><label for="rpDescription">Description <span class="req">*</span></label><textarea id="rpDescription" rows="5" required placeholder="Write what you found during the visit, next steps, and any notes…"></textarea></div>
+      <div class="pt-field" style="margin-bottom:0">
+        <label for="rpStatus">Update status</label>
+        <select id="rpStatus"><option value="Completed">Completed</option><option value="Processing">Processing</option></select>
+      </div>
+      <div id="rpErr" class="pt-alert error" role="alert" hidden style="margin-top:14px"></div>
+    </div>
+    <div class="pt-dialog-f">
+      <button class="ms-btn ms-btn-sec" type="button" data-close>Cancel</button>
+      <button class="ms-btn" type="submit" id="rpBtn">Submit report</button>
+    </div>
+  </form>
+</div>
+
+<footer class="ms-foot"><div class="ms-wrap">
+  <div class="ms-foot-grid">
+    <div><h4>Standard Petro</h4><p class="ms-small">India’s trusted partner for fuel station infrastructure, PEB buildings, and digital commerce solutions since 2014.</p></div>
+    <div><h4>Navigation</h4><a href="/">Home</a><a href="/portfolio">Portfolio</a><a href="/certificate">Certificate</a><a href="/blog">Blog</a><a href="/channel-partner">Become a Partner</a><a href="/petrol-pump-construction">How a canopy is built</a><a href="/partner/login">Partner Login</a></div>
+    <div><h4>Our platforms</h4><a href="https://thepetroshop.com/">The Petro Shop</a><a href="https://thepetroshop.com/">E-commerce</a></div>
+    <div><h4>Contact</h4><a href="tel:+917389654447">+91 7389654447</a><a href="mailto:Info@standardpetro.in">Info@standardpetro.in</a><p class="ms-small">Head Office: 2nd Floor, 4, in front of HDFC Bank, Vishal Nagar, Indore, Madhya Pradesh 452012</p></div>
+  </div>
+  <div class="ms-foot-bar"><span>© 2026 Standard Petro India Pvt. Ltd.</span><span><a href="/contact">Privacy Policy</a> <a href="/contact">Terms of Use</a></span></div>
+</div></footer>
+<script src="/partner/portal.js"></script>
+<script src="/partner/dashboard/dashboard.js"></script>
+</body>
+</html>

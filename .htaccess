@@ -3,8 +3,15 @@ Options -MultiViews
 DirectoryIndex index.html
 RewriteEngine On
 
+# Channel Partner portal — static pages in the new design (login, dashboard, quotation)
+RewriteRule ^partner/?$ /partner/login [R=302,L]
+RewriteRule ^partner/login/?$ /partner/login/index.html [L]
+RewriteRule ^partner/dashboard/?$ /partner/dashboard/index.html [L]
+RewriteRule ^partner/quotation/?$ /partner/quotation/new [R=302,L]
+RewriteRule ^partner/quotation/new/?$ /partner/quotation/index.html [L]
+
 # App routes still served by the original single-page app shell
-RewriteRule ^(admin|admin-login|leads|partner|partner-login|dashboard|notifications|unauthorized|seo|team)(/.*)?$ /app.html [L]
+RewriteRule ^(admin|admin-login|leads|partner-login|dashboard|notifications|unauthorized|seo|team)(/.*)?$ /app.html [L]
 RewriteRule ^(blog|portfolio)/[^/]+/?$ /app.html [L]
 RewriteRule ^contact/(success|thank-you)/?$ /app.html [L]
 
