@@ -14,8 +14,12 @@ RewriteRule ^partner/dashboard/?$ /partner/dashboard/index.html [L]
 RewriteRule ^partner/quotation/?$ /partner/quotation/new [R=302,L]
 RewriteRule ^partner/quotation/new/?$ /partner/quotation/index.html [L]
 
-# Public client estimate share links — static page, token read from the URL
+# Public client estimate share links: static page, token read from the URL.
+# The !-f guard keeps real files under /estimate/ (estimate.js) from being
+# rewritten to the page, which used to serve HTML as JavaScript.
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^estimate/?$ /estimate/index.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^estimate/[^/]+/?$ /estimate/index.html [L]
 
 # Any other /partner/* link goes to partner login
