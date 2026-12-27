@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "currency": "INR",
+  "gstRate": 0.18,
+  "status": "base",
+  "effectiveFrom": "2026-12-27",
+  "updatedAt": "2026-12-27T13:45:00+05:30",
+  "updatedBy": "seed",
+  "base": {
+    "date": "2026-12-27",
+    "confirmedByOwner": false,
+    "note": "Rates copied from the backend defaults. Owner has not confirmed them yet."
+  },
+  "items": {
+    "structure": {
+      "description": "Canopy structure with columns and rafters",
+      "unit": "SQM",
+      "rate": 1450
+    },
+    "sheeting": {
+      "description": "Roof sheeting with flashing and ridge cover",
+      "unit": "SQM",
+      "rate": 320
+    },
+    "ceiling": {
+      "description": "False ceiling",
+      "unit": "SQM",
+      "rate": 260
+    },
+    "fascia": {
+      "description": "RVI fascia",
+      "unit": "RMT",
+      "rate": 1100
+    },
+    "gutter": {
+      "description": "Gutter and downpipe",
+      "unit": "RMT",
+      "rate": 450
+    },
+    "civil": {
+      "description": "Civil and foundation work",
+      "unit": "SQM",
+      "rate": 380
+    }
+  },
+  "inputs": {
+    "steel": {
+      "label": "MS structural steel",
+      "unit": "INR/kg",
+      "value": null,
+      "asOn": null,
+      "source": null
+    },
+    "giSheet": {
+      "label": "GI sheet 0.50 mm",
+      "unit": "INR/sqm",
+      "value": null,
+      "asOn": null,
+      "source": null
+    },
+    "labour": {
+      "label": "Skilled fabrication labour",
+      "unit": "INR/day",
+      "value": null,
+      "asOn": null,
+      "source": null
+    }
+  },
+  "history": [],
+  "weights": {
+    "note": "First-cut cost model: how much of each line moves with each market input. Owner can tune these numbers.",
+    "structure": {
+      "steel": 0.8,
+      "labour": 0.2
+    },
+    "sheeting": {
+      "giSheet": 0.85,
+      "labour": 0.15
+    },
+    "ceiling": {
+      "giSheet": 0.5,
+      "labour": 0.5
+    },
+    "fascia": {
+      "steel": 0.6,
+      "labour": 0.4
+    },
+    "gutter": {
+      "steel": 0.7,
+      "labour": 0.3
+    },
+    "civil": {
+      "steel": 0.2,
+      "labour": 0.6
+    }
+  }
+}

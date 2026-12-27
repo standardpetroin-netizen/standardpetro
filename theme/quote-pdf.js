@@ -176,6 +176,8 @@
     doc.textRight(PW - M, y, 'QUOTATION', true, 19);
     doc.textRight(PW - M, y - 14, ref ? 'Ref ' + ref : 'Reference on request', false, 8.6, 0.3);
     doc.textRight(PW - M, y - 24, 'Date ' + dateStr(d.createdAt || d.date), false, 8.6, 0.3);
+    /* the backend reports which rate card priced this quotation */
+    if (d.ratesAsOn) doc.textRight(PW - M, y - 34, 'Rates as on ' + dateStr(d.ratesAsOn), false, 8.0, 0.45);
     doc.accentBox(M, y - 33, CW, 2.6);
     y -= 52;
 
