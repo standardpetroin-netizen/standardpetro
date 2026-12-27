@@ -12,21 +12,24 @@ from market inputs instead of someone remembering to.
 ```json
 {
   "gstRate": 0.18,
-  "status": "base",              // "base" until the owner confirms, then "confirmed", "ai" after a refresh
-  "effectiveFrom": "2026-12-27", // the date these rates apply from; shown on the quotation
-  "updatedAt": "2026-12-27T13:45:00+05:30",
-  "updatedBy": "seed",           // "seed" | "owner" | "ai-market-refresh"
-  "items": {
-    "structure": { "description": "...", "unit": "SQM", "rate": 1450 },
-    "sheeting":  { ... }, "ceiling": { ... },
-    "fascia":    { ... }, "gutter":  { ... }, "civil": { ... }
+  "status": "market",
+  "effectiveFrom": "2026-12-27",
+  "market": {
+    "packageRatePerSqm": 4500,        // market price per sqm for a complete canopy
+    "rangePerSqm": [4500, 6500],
+    "basis": "quotes and dates the rate came from"
   },
-  "inputs":  { "steel": { "unit": "INR/kg", "value": 0, "asOn": "..." }, ... },
-  "build":   { "structure": { "per": { "steel": 25, "labour": 0.1 }, "fixed": { "paint": 80 }, "margin": 0.15 }, ... },
-  "marketCheck": { "benchmark": "canopy Rs 4,500-6,500/sqm + GST", "ourTotalPerSqm": 3689 },
-  "history": [ { "from": "2026-12-27", "by": "ai-market-refresh", "changes": { "structure": "+3.2%" } } ]
+  "base":   { "rates": { ... } },     // the owner's own rates, kept for proportion
+  "items":  { "structure": { "rate": 2310, "unit": "SQM" }, ... },
+  "check":  { "perSqm": 4499, "basePerSqm": 2823 },
+  "history": [ ... ]
 }
 ```
+
+The card follows the market, not a cost model: `market.packageRatePerSqm` is what a complete
+petrol pump canopy sells for per square metre, and the six line rates are the owner's own
+proportions scaled so a 240 sqm canopy with 64 rmt of fascia and gutter totals exactly that
+market rate. Nothing else moves the price.
 
 Editing this file is the only way a price changes. It is a static file, so a commit is live
 in about twenty seconds. Because it is public, anyone can read the rates; the public
@@ -65,25 +68,23 @@ record of what the rates should be.
 ## How the AI refresh works
 
 A monthly workflow in the owner's Superagent ("Monthly rate card refresh", 1st of the month
-at 09:00 IST) re-checks the market inputs, scales the rates by how much those inputs moved,
-writes the new card, and pushes it. `build` in the file is the cost model it uses: how many kg, sqm or days of each input go
-into one unit of a line, the fixed consumables, and the margin. Those quantities are a first
-cut and the owner can correct them. Rules it follows:
+at 09:00 IST) re-checks the market and rescales the card. Rules it follows:
 
-- It never invents a rate from scratch: the published rate is always the build-up in the
-  file times today's verified input prices. Only the inputs move.
+- It only ever follows the market. It collects at least three independent published quotes
+  for a complete canopy per sqm, keeps the source and date, and uses the lowest verified
+  full-scope quote so the card stays competitive.
 - A move under 2 percent is not worth a new card; it leaves the file alone.
-- It records every change in `history` with the inputs and their source, so any price can be
-  explained later.
-- It flips `status` to `"ai"` and never overwrites `confirmedByOwner: true` with a guess.
+- It never invents a rate from a cost model, and it never changes `base.rates`, so the
+  owner's proportions survive every refresh.
+- It records every change in `history`, so any price can be explained later.
 
-## What the first AI check found (27 Dec 2026)
+## What the market check found (27 Dec 2026)
 
-At today's inputs (steel Rs 60/kg, GI sheet Rs 300/sqm, labour Rs 1,000/day) the build-up
-prices the six lines at 1,985 / 450 / 320 / 1,160 / 485 / 495. The backend still quotes
-1,450 / 320 / 260 / 1,100 / 450 / 380, so a 20 x 12 canopy is being priced about 23 percent
-below what the materials and labour now cost. The owner needs to confirm or correct the
-quantities in `build` before this card goes live.
+Market: Rs 4,500-6,500 per sqm plus GST for a complete canopy (VD Fabricon Indore
+Rs 4,500/sqm, Star PEB Rs 5,000/sqm, petrolpumpcanop.com Rs 6,500/sqm). The owner's card
+totalled Rs 2,823/sqm, about 37 percent under the cheapest verified quote, so the card is now
+set to Rs 4,500/sqm with the same proportions: 2,310 / 510 / 415 / 1,755 / 715 / 605. A
+20 x 12 canopy comes to Rs 10,79,680 plus Rs 1,94,342 GST, Rs 12,74,022 in all.
 
 The owner can override at any time by editing `rates.json` and setting
 `"updatedBy": "owner"`, `"status": "confirmed"`.

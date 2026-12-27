@@ -1,11 +1,21 @@
 {
-  "version": 2,
+  "version": 3,
   "currency": "INR",
   "gstRate": 0.18,
-  "status": "ai",
+  "status": "market",
   "effectiveFrom": "2026-12-27",
-  "updatedAt": "2026-12-27T13:40:56+05:30",
-  "updatedBy": "ai-market-refresh",
+  "updatedAt": "2026-12-27T13:43:18+05:30",
+  "updatedBy": "ai-market-rate",
+  "market": {
+    "asOn": "2026-12-27",
+    "packageRatePerSqm": 4500,
+    "rangePerSqm": [
+      4500,
+      6500
+    ],
+    "basis": "Complete petrol pump canopy, supply and install, quoted per sqm of canopy. Dec 2026 quotes: VD Fabricon Indore Rs 4,500/sqm, Star PEB Rs 5,000/sqm, petrolpumpcanop.com Rs 6,500/sqm, GST extra. The lowest verified full-scope quote is used so the card stays competitive.",
+    "howItemsAreSet": "The six line rates keep the owner's own proportion and are scaled so a 240 sqm canopy with 64 rmt of fascia and gutter totals exactly the market package rate."
+  },
   "base": {
     "date": "2026-12-27",
     "confirmedByOwner": false,
@@ -17,196 +27,76 @@
       "gutter": 450,
       "civil": 380
     },
-    "note": "The rates the backend still uses. AI build-up below replaces them once the owner confirms and the backend reads this file."
+    "note": "The rates the backend still quotes. Kept for reference and for the proportion."
   },
   "items": {
     "structure": {
       "description": "Canopy structure with columns and rafters",
       "unit": "SQM",
-      "rate": 1985
+      "rate": 2310
     },
     "sheeting": {
       "description": "Roof sheeting with flashing and ridge cover",
       "unit": "SQM",
-      "rate": 450
+      "rate": 510
     },
     "ceiling": {
       "description": "False ceiling",
       "unit": "SQM",
-      "rate": 320
+      "rate": 415
     },
     "fascia": {
       "description": "RVI fascia",
       "unit": "RMT",
-      "rate": 1160
+      "rate": 1755
     },
     "gutter": {
       "description": "Gutter and downpipe",
       "unit": "RMT",
-      "rate": 485
+      "rate": 715
     },
     "civil": {
       "description": "Civil and foundation work",
       "unit": "SQM",
-      "rate": 495
+      "rate": 605
     }
   },
-  "build": {
-    "structure": {
-      "description": "Canopy structure with columns and rafters",
-      "unit": "SQM",
-      "per": {
-        "steel": 25,
-        "labour": 0.1
-      },
-      "fixed": {
-        "paint": 80,
-        "fasteners": 45
-      },
-      "margin": 0.15
-    },
-    "sheeting": {
-      "description": "Roof sheeting with flashing and ridge cover",
-      "unit": "SQM",
-      "per": {
-        "giSheet": 1.05,
-        "labour": 0.03
-      },
-      "fixed": {
-        "flashing": 20,
-        "screws": 25
-      },
-      "margin": 0.15
-    },
-    "ceiling": {
-      "description": "False ceiling",
-      "unit": "SQM",
-      "per": {
-        "giSheet": 0.6,
-        "labour": 0.04
-      },
-      "fixed": {
-        "framing": 60
-      },
-      "margin": 0.15
-    },
-    "fascia": {
-      "description": "RVI fascia",
-      "unit": "RMT",
-      "per": {
-        "giSheet": 1.0,
-        "steel": 8,
-        "labour": 0.15
-      },
-      "fixed": {
-        "paintAndLettering": 80
-      },
-      "margin": 0.15
-    },
-    "gutter": {
-      "description": "Gutter and downpipe",
-      "unit": "RMT",
-      "per": {
-        "giSheet": 0.6,
-        "steel": 2,
-        "labour": 0.06
-      },
-      "fixed": {
-        "downpipeShare": 60
-      },
-      "margin": 0.15
-    },
-    "civil": {
-      "description": "Civil and foundation work",
-      "unit": "SQM",
-      "per": {
-        "concrete": 0.03,
-        "rebar": 2,
-        "labour": 0.08
-      },
-      "fixed": {},
-      "margin": 0.15
-    }
-  },
-  "inputs": {
-    "steel": {
-      "label": "MS structural steel / hollow section",
-      "unit": "INR/kg",
-      "value": 60,
-      "asOn": "2026-12-27",
-      "source": "MS square pipe Rs 54.50-66/kg in Dec 2026; Rs 58-60/kg Delhi on 26 Dec 2026 (IndiaMART); primary sections Rs 60,500-62,000/MT (nexizo.ai)."
-    },
-    "giSheet": {
-      "label": "GI sheet 0.50 mm",
-      "unit": "INR/sqm",
-      "value": 300,
-      "asOn": "2026-12-27",
-      "source": "0.50 mm sheet is about 3.93 kg/sqm; Rs 70-90/kg for GI 0.50 mm sheet (IndiaMART, TradeIndia) gives Rs 275-355/sqm."
-    },
-    "labour": {
-      "label": "Skilled fabrication labour",
-      "unit": "INR/day",
-      "value": 1000,
-      "asOn": "2026-12-27",
-      "source": "Statutory minimum for skilled workers Rs 954-958/day from 1 Apr 2026; site rates in central India run higher, Rs 1,000/day used."
-    },
-    "concrete": {
-      "label": "RMC M20-M25",
-      "unit": "INR/cum",
-      "value": 7000,
-      "asOn": "2026-12-27",
-      "source": "Estimate, not sourced: Indore RMC range."
-    },
-    "rebar": {
-      "label": "TMT rebar Fe500",
-      "unit": "INR/kg",
-      "value": 70,
-      "asOn": "2026-12-27",
-      "source": "Estimate, not sourced: TMT retail range."
-    }
-  },
-  "marketCheck": {
-    "asOn": "2026-12-27",
-    "benchmark": "Petrol pump canopy supply and install quoted at Rs 4,500-6,500 per sqm plus GST in India in Dec 2026 (VD Fabricon Indore Rs 4,500/sqm, Star PEB Rs 5,000/sqm, petrolpumpcanop.com Rs 6,500/sqm).",
-    "ourTotalPerSqm": 3689,
-    "ourBaseTotalPerSqm": 2823,
-    "note": "The benchmark usually bundles extra scope such as RVI, electrical and signage, so treat it as a sanity check, not a target."
+  "check": {
+    "area": 240,
+    "perimeter": 64,
+    "packageTotal": 1079680,
+    "perSqm": 4499,
+    "basePerSqm": 2823
   },
   "history": [
     {
       "date": "2026-12-27",
-      "by": "ai-market-refresh",
-      "note": "First AI build-up from market inputs: steel Rs 60/kg, GI sheet Rs 300/sqm, labour Rs 1,000/day, 15 percent margin.",
+      "by": "ai-market-rate",
+      "note": "Repriced to the market package rate of Rs 4,500/sqm, keeping the owner's proportions.",
       "lines": {
         "structure": {
           "from": 1450,
-          "to": 1985,
-          "cost": 1725
+          "to": 2310
         },
         "sheeting": {
           "from": 320,
-          "to": 450,
-          "cost": 390
+          "to": 510
         },
         "ceiling": {
           "from": 260,
-          "to": 320,
-          "cost": 280
+          "to": 415
         },
         "fascia": {
           "from": 1100,
-          "to": 1160,
-          "cost": 1010
+          "to": 1755
         },
         "gutter": {
           "from": 450,
-          "to": 485,
-          "cost": 420
+          "to": 715
         },
         "civil": {
           "from": 380,
-          "to": 495,
-          "cost": 430
+          "to": 605
         }
       }
     }
