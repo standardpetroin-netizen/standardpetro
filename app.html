@@ -15,6 +15,55 @@
     <meta name="twitter:title" content="Standard Petro India Pvt. Ltd." />
     <meta name="twitter:description" content="Leading provider of fuel station canopies, PEB structures, and petroleum infrastructure solutions across India." />
     <meta name="twitter:image" content="/logo.png" />
+    <script>
+      /* New-design guard: the old app shell now serves internal tools only.
+         Any public page opened inside it is handed over to the static new-design site. */
+      (function () {
+        var APP = /^\/(admin(\/|$)|admin-login(\/|$)|leads(\/|$)|notifications(\/|$)|unauthorized(\/|$)|seo(\/|$)|team(\/|$)|blog\/.+|portfolio\/.+|contact\/(success|thank-you)|PrivacyPolicy(\/|$)|TermsOfUse(\/|$))/;
+        var MAP = { "/home": "/", "/get-quotation": "/quotation", "/india-mart-page": "/products-services", "/not-found": "/", "/partner-login": "/partner/login", "/dashboard": "/partner/dashboard" };
+        function clean(p) { return p.replace(/\/+$/, "") || "/"; }
+        function isApp(p) { return APP.test(p); }
+        function target(p) { return MAP[clean(p)] || p; }
+        if (!isApp(location.pathname)) {
+          var to = target(location.pathname);
+          if (to === location.pathname) to = "/";
+          location.replace(to + location.search + location.hash);
+          return;
+        }
+        ["pushState", "replaceState"].forEach(function (fn) {
+          var orig = history[fn];
+          history[fn] = function (state, title, url) {
+            try {
+              if (url != null) {
+                var u = new URL(String(url), location.href);
+                if (u.origin === location.origin && !isApp(u.pathname)) {
+                  location.assign(target(u.pathname) + u.search + u.hash);
+                  return;
+                }
+              }
+            } catch (err) {}
+            return orig.apply(this, arguments);
+          };
+        });
+        window.addEventListener("popstate", function () {
+          if (!isApp(location.pathname)) location.replace(target(location.pathname) + location.search + location.hash);
+        });
+        document.addEventListener("click", function (e) {
+          if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          var el = e.target;
+          var a = el && el.closest ? el.closest("a[href]") : null;
+          if (!a || (a.target && a.target !== "_self")) return;
+          var raw = a.getAttribute("href") || "";
+          if (!raw || raw.charAt(0) === "#" || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+          var u;
+          try { u = new URL(raw, location.href); } catch (err) { return; }
+          if (u.origin !== location.origin || isApp(u.pathname)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          location.assign(target(u.pathname) + u.search + u.hash);
+        }, true);
+      })();
+    </script>
     <script type="module" crossorigin src="/assets/index-FAFX6nuJ.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-DFUgU-mJ.css">
   <script type="application/ld+json">

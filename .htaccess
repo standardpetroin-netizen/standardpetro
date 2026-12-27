@@ -3,6 +3,10 @@ Options -MultiViews
 DirectoryIndex index.html
 RewriteEngine On
 
+# Legacy partner URLs -> the new partner portal
+RewriteRule ^partner-login/?$ /partner/login [R=301,L]
+RewriteRule ^dashboard/?$ /partner/dashboard [R=302,L]
+
 # Channel Partner portal — static pages in the new design (login, dashboard, quotation)
 RewriteRule ^partner/?$ /partner/login [R=302,L]
 RewriteRule ^partner/login/?$ /partner/login/index.html [L]
@@ -14,8 +18,12 @@ RewriteRule ^partner/quotation/new/?$ /partner/quotation/index.html [L]
 RewriteRule ^estimate/?$ /estimate/index.html [L]
 RewriteRule ^estimate/[^/]+/?$ /estimate/index.html [L]
 
-# App routes still served by the original single-page app shell
-RewriteRule ^(admin|admin-login|leads|partner-login|dashboard|notifications|unauthorized|seo|team)(/.*)?$ /app.html [L]
+# Any other /partner/* link goes to partner login
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^partner/.*$ /partner/login [R=302,L]
+
+# Internal tools still served by the original single-page app shell
+RewriteRule ^(admin|admin-login|leads|notifications|unauthorized|seo|team)(/.*)?$ /app.html [L]
 RewriteRule ^(blog|portfolio)/[^/]+/?$ /app.html [L]
 RewriteRule ^contact/(success|thank-you)/?$ /app.html [L]
 
@@ -23,5 +31,15 @@ RewriteRule ^contact/(success|thank-you)/?$ /app.html [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^([a-z0-9-]+)/?$ /$1/index.html [L]
+
+# Always revalidate HTML and the portal scripts so old cached pages are not kept
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "^(portal\.css|portal\.js|login\.js|dashboard\.js|quotation\.js|estimate\.js)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
 
 ErrorDocument 404 /404.html

@@ -52,11 +52,19 @@ and Download PDF / WhatsApp / Copy link / New quotation actions.
 ## The app is still here
 
 The original single-page app shell is kept as `app.html` with its bundle in `assets/`.
-`.htaccess` sends the app's own routes (`/quotation`, `/admin*`, `/leads*`,
-`/blog/<slug>`, `/portfolio/<slug>`) to it, so the public quotation calculator and admin
-keep working while the marketing pages, partner portal and client estimate page are the
-new static ones. `.htaccess` routes `/partner`, `/partner/login`, `/partner/dashboard`,
-`/partner/quotation/new` and `/estimate/<token>` to the new static pages.
+`.htaccess` sends the app's internal routes (`/admin*`, `/leads*`, `/notifications`,
+`/seo`, `/team`, `/blog/<slug>`, `/portfolio/<slug>`, `/contact/success|thank-you`) to it,
+so the admin tools keep working while the marketing pages, partner portal and client
+estimate page are the new static ones. `.htaccess` routes `/partner`, `/partner/login`,
+`/partner/dashboard`, `/partner/quotation/new` and `/estimate/<token>` to the new static
+pages, and redirects legacy `/partner-login` to `/partner/login` and `/dashboard` to
+`/partner/dashboard`.
+
+The old bundle still contains old-design copies of every public page. To keep them from
+ever showing again, `app.html` carries a small guard script: inside the old shell, any
+click, `history.pushState`/`replaceState` or back/forward navigation to a public path is
+turned into a full page load, so the server answers with the new static page. HTML and
+the portal scripts are served with `Cache-Control: no-cache, must-revalidate`.
 
 ## Deploying
 
