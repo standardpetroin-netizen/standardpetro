@@ -22,7 +22,8 @@ from market inputs instead of someone remembering to.
     "fascia":    { ... }, "gutter":  { ... }, "civil": { ... }
   },
   "inputs":  { "steel": { "unit": "INR/kg", "value": 0, "asOn": "..." }, ... },
-  "weights": { "structure": { "steel": 0.8, "labour": 0.2 }, ... },
+  "build":   { "structure": { "per": { "steel": 25, "labour": 0.1 }, "fixed": { "paint": 80 }, "margin": 0.15 }, ... },
+  "marketCheck": { "benchmark": "canopy Rs 4,500-6,500/sqm + GST", "ourTotalPerSqm": 3689 },
   "history": [ { "from": "2026-12-27", "by": "ai-market-refresh", "changes": { "structure": "+3.2%" } } ]
 }
 ```
@@ -65,17 +66,24 @@ record of what the rates should be.
 
 A monthly workflow in the owner's Superagent ("Monthly rate card refresh", 1st of the month
 at 09:00 IST) re-checks the market inputs, scales the rates by how much those inputs moved,
-writes the new card, and pushes it. `weights` in the file is the cost model it uses (how
-much of each line moves with steel, sheet or labour); those numbers are a first cut and the
-owner can tune them. Rules it follows:
+writes the new card, and pushes it. `build` in the file is the cost model it uses: how many kg, sqm or days of each input go
+into one unit of a line, the fixed consumables, and the margin. Those quantities are a first
+cut and the owner can correct them. Rules it follows:
 
-- It never invents a rate from scratch. The owner-confirmed card is the anchor; the AI only
-  applies measured input movement (for example steel up 4 percent, and steel is most of the
-  structure line, so that line moves by roughly that share).
+- It never invents a rate from scratch: the published rate is always the build-up in the
+  file times today's verified input prices. Only the inputs move.
 - A move under 2 percent is not worth a new card; it leaves the file alone.
 - It records every change in `history` with the inputs and their source, so any price can be
   explained later.
 - It flips `status` to `"ai"` and never overwrites `confirmedByOwner: true` with a guess.
+
+## What the first AI check found (27 Dec 2026)
+
+At today's inputs (steel Rs 60/kg, GI sheet Rs 300/sqm, labour Rs 1,000/day) the build-up
+prices the six lines at 1,985 / 450 / 320 / 1,160 / 485 / 495. The backend still quotes
+1,450 / 320 / 260 / 1,100 / 450 / 380, so a 20 x 12 canopy is being priced about 23 percent
+below what the materials and labour now cost. The owner needs to confirm or correct the
+quantities in `build` before this card goes live.
 
 The owner can override at any time by editing `rates.json` and setting
 `"updatedBy": "owner"`, `"status": "confirmed"`.

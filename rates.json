@@ -1,97 +1,214 @@
 {
-  "version": 1,
+  "version": 2,
   "currency": "INR",
   "gstRate": 0.18,
-  "status": "base",
+  "status": "ai",
   "effectiveFrom": "2026-12-27",
-  "updatedAt": "2026-12-27T13:45:00+05:30",
-  "updatedBy": "seed",
+  "updatedAt": "2026-12-27T13:40:56+05:30",
+  "updatedBy": "ai-market-refresh",
   "base": {
     "date": "2026-12-27",
     "confirmedByOwner": false,
-    "note": "Rates copied from the backend defaults. Owner has not confirmed them yet."
+    "rates": {
+      "structure": 1450,
+      "sheeting": 320,
+      "ceiling": 260,
+      "fascia": 1100,
+      "gutter": 450,
+      "civil": 380
+    },
+    "note": "The rates the backend still uses. AI build-up below replaces them once the owner confirms and the backend reads this file."
   },
   "items": {
     "structure": {
       "description": "Canopy structure with columns and rafters",
       "unit": "SQM",
-      "rate": 1450
+      "rate": 1985
     },
     "sheeting": {
       "description": "Roof sheeting with flashing and ridge cover",
       "unit": "SQM",
-      "rate": 320
+      "rate": 450
     },
     "ceiling": {
       "description": "False ceiling",
       "unit": "SQM",
-      "rate": 260
+      "rate": 320
     },
     "fascia": {
       "description": "RVI fascia",
       "unit": "RMT",
-      "rate": 1100
+      "rate": 1160
     },
     "gutter": {
       "description": "Gutter and downpipe",
       "unit": "RMT",
-      "rate": 450
+      "rate": 485
     },
     "civil": {
       "description": "Civil and foundation work",
       "unit": "SQM",
-      "rate": 380
+      "rate": 495
+    }
+  },
+  "build": {
+    "structure": {
+      "description": "Canopy structure with columns and rafters",
+      "unit": "SQM",
+      "per": {
+        "steel": 25,
+        "labour": 0.1
+      },
+      "fixed": {
+        "paint": 80,
+        "fasteners": 45
+      },
+      "margin": 0.15
+    },
+    "sheeting": {
+      "description": "Roof sheeting with flashing and ridge cover",
+      "unit": "SQM",
+      "per": {
+        "giSheet": 1.05,
+        "labour": 0.03
+      },
+      "fixed": {
+        "flashing": 20,
+        "screws": 25
+      },
+      "margin": 0.15
+    },
+    "ceiling": {
+      "description": "False ceiling",
+      "unit": "SQM",
+      "per": {
+        "giSheet": 0.6,
+        "labour": 0.04
+      },
+      "fixed": {
+        "framing": 60
+      },
+      "margin": 0.15
+    },
+    "fascia": {
+      "description": "RVI fascia",
+      "unit": "RMT",
+      "per": {
+        "giSheet": 1.0,
+        "steel": 8,
+        "labour": 0.15
+      },
+      "fixed": {
+        "paintAndLettering": 80
+      },
+      "margin": 0.15
+    },
+    "gutter": {
+      "description": "Gutter and downpipe",
+      "unit": "RMT",
+      "per": {
+        "giSheet": 0.6,
+        "steel": 2,
+        "labour": 0.06
+      },
+      "fixed": {
+        "downpipeShare": 60
+      },
+      "margin": 0.15
+    },
+    "civil": {
+      "description": "Civil and foundation work",
+      "unit": "SQM",
+      "per": {
+        "concrete": 0.03,
+        "rebar": 2,
+        "labour": 0.08
+      },
+      "fixed": {},
+      "margin": 0.15
     }
   },
   "inputs": {
     "steel": {
-      "label": "MS structural steel (primary sections)",
+      "label": "MS structural steel / hollow section",
       "unit": "INR/kg",
-      "value": 61,
+      "value": 60,
       "asOn": "2026-12-27",
-      "source": "Primary sections quoted Rs 60,500-62,000 per MT in December 2026 (nexizo.ai MS angle price page); retail MS angle Rs 55/kg on IndiaMART. Baseline only, no rate change applied."
+      "source": "MS square pipe Rs 54.50-66/kg in Dec 2026; Rs 58-60/kg Delhi on 26 Dec 2026 (IndiaMART); primary sections Rs 60,500-62,000/MT (nexizo.ai)."
     },
     "giSheet": {
       "label": "GI sheet 0.50 mm",
       "unit": "INR/sqm",
       "value": 300,
       "asOn": "2026-12-27",
-      "source": "Derived: 0.50 mm sheet is about 3.93 kg/sqm, at Rs 70-90/kg for 0.50 mm GI sheet (IndiaMART, TradeIndia) gives roughly Rs 275-355/sqm. Baseline only."
+      "source": "0.50 mm sheet is about 3.93 kg/sqm; Rs 70-90/kg for GI 0.50 mm sheet (IndiaMART, TradeIndia) gives Rs 275-355/sqm."
     },
     "labour": {
       "label": "Skilled fabrication labour",
       "unit": "INR/day",
-      "value": 958,
+      "value": 1000,
       "asOn": "2026-12-27",
-      "source": "Statutory minimum for skilled workers, Rs 954-958 per day from 1 April 2026 (comply360 minimum wage library). Market rates in Indore are usually higher. Baseline only."
+      "source": "Statutory minimum for skilled workers Rs 954-958/day from 1 Apr 2026; site rates in central India run higher, Rs 1,000/day used."
+    },
+    "concrete": {
+      "label": "RMC M20-M25",
+      "unit": "INR/cum",
+      "value": 7000,
+      "asOn": "2026-12-27",
+      "source": "Estimate, not sourced: Indore RMC range."
+    },
+    "rebar": {
+      "label": "TMT rebar Fe500",
+      "unit": "INR/kg",
+      "value": 70,
+      "asOn": "2026-12-27",
+      "source": "Estimate, not sourced: TMT retail range."
     }
   },
-  "history": [],
-  "weights": {
-    "note": "First-cut cost model: how much of each line moves with each market input. Owner can tune these numbers.",
-    "structure": {
-      "steel": 0.8,
-      "labour": 0.2
-    },
-    "sheeting": {
-      "giSheet": 0.85,
-      "labour": 0.15
-    },
-    "ceiling": {
-      "giSheet": 0.5,
-      "labour": 0.5
-    },
-    "fascia": {
-      "steel": 0.6,
-      "labour": 0.4
-    },
-    "gutter": {
-      "steel": 0.7,
-      "labour": 0.3
-    },
-    "civil": {
-      "steel": 0.2,
-      "labour": 0.6
+  "marketCheck": {
+    "asOn": "2026-12-27",
+    "benchmark": "Petrol pump canopy supply and install quoted at Rs 4,500-6,500 per sqm plus GST in India in Dec 2026 (VD Fabricon Indore Rs 4,500/sqm, Star PEB Rs 5,000/sqm, petrolpumpcanop.com Rs 6,500/sqm).",
+    "ourTotalPerSqm": 3689,
+    "ourBaseTotalPerSqm": 2823,
+    "note": "The benchmark usually bundles extra scope such as RVI, electrical and signage, so treat it as a sanity check, not a target."
+  },
+  "history": [
+    {
+      "date": "2026-12-27",
+      "by": "ai-market-refresh",
+      "note": "First AI build-up from market inputs: steel Rs 60/kg, GI sheet Rs 300/sqm, labour Rs 1,000/day, 15 percent margin.",
+      "lines": {
+        "structure": {
+          "from": 1450,
+          "to": 1985,
+          "cost": 1725
+        },
+        "sheeting": {
+          "from": 320,
+          "to": 450,
+          "cost": 390
+        },
+        "ceiling": {
+          "from": 260,
+          "to": 320,
+          "cost": 280
+        },
+        "fascia": {
+          "from": 1100,
+          "to": 1160,
+          "cost": 1010
+        },
+        "gutter": {
+          "from": 450,
+          "to": 485,
+          "cost": 420
+        },
+        "civil": {
+          "from": 380,
+          "to": 495,
+          "cost": 430
+        }
+      }
     }
-  }
+  ]
 }
