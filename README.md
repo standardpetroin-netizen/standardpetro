@@ -81,3 +81,19 @@ extensionless URLs 404 and only `/` works.
    `/assets/*.jpg` all 404), which is why this redesign uses no photography.
 3. `/portfolio` and `/blog` render from an API, so their static versions list only what was
    in the DOM at capture time; the dynamic detail pages still come from `app.html`.
+
+## Lead + visitor backend (Base44 functions)
+
+The public forms and the new-visitor ping post to two Base44 backend functions in the
+agent app `apps-agent-114e3a85.base44.app`:
+
+| Function | Called by | Stores |
+| --- | --- | --- |
+| `POST /functions/siteLead` | `theme/lead-form.js` (contact form, channel-partner apply form) | `WebsiteLead` entity: name, phone, whatsapp, email, area, product, message, source, page |
+| `POST /functions/siteVisit` | `theme/pulse.js` on every public static page (first visit per browser only) | `WebsiteVisit` entity: path, title, referrer, utm source, device, approximate city/region/country from IP |
+
+`theme/pulse.js` is included on all 12 public static pages and does nothing for returning
+visitors (it keeps an `sp_vid` id in localStorage). Function sources live in the agent
+workspace `functions/siteLead.ts` and `functions/siteVisit.ts`. WhatsApp alerts to the
+sales numbers are not wired yet: they need a WhatsApp sender (provider key) or the
+agent's WhatsApp channel.

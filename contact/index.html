@@ -29,11 +29,12 @@
 <section class="ms-sec"><div class="ms-wrap">
 <h2 class="ms-h2">Get in touch</h2>
 <p class="ms-p" style="color:#505050;max-width:70ch;margin-bottom:24px">Fill out the form below and we'll respond shortly.</p>
-<form class="ms-form" id="sp-contact" novalidate>
+<form class="ms-form" id="sp-contact" data-sp-lead data-source="contact" novalidate>
   <div class="ms-fields">
     <label>Full Name<input name="name" required autocomplete="name"></label>
     <label>Contact Number *<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></label>
     <label>WhatsApp Number<input name="whatsapp" inputmode="tel"></label>
+    <label>City / Area *<input name="area" required autocomplete="address-level2" placeholder="e.g. Indore"></label>
     <label>Required Products
       <select name="product">
         <option>Indian Oil</option><option>Bharat Petroleum</option><option>Hindustan Petroleum</option>
@@ -44,26 +45,9 @@
   <label class="full">Message<textarea name="message" rows="5"></textarea></label>
   <div class="ms-cta"><button class="ms-btn" type="submit">Send message</button>
   <a class="ms-btn-ghost" href="mailto:Info@standardpetro.in">Or email Info@standardpetro.in</a></div>
-  <p class="ms-small" id="sp-status" role="status"></p>
+  <p class="ms-small" id="sp-status" data-sp-status role="status"></p>
 </form>
-<script>
-document.getElementById('sp-contact').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const f = e.target, st = document.getElementById('sp-status');
-  const data = Object.fromEntries(new FormData(f).entries());
-  st.textContent = 'Sending…';
-  try {
-    const r = await fetch('https://api.standardpetro.in/api/contact', {
-      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
-    });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    st.textContent = 'Thanks — we have your message and will respond shortly.';
-    f.reset();
-  } catch (err) {
-    st.innerHTML = 'Could not send just now. Please call <a href="tel:+917389654447">+91 7389654447</a> or email <a href="mailto:Info@standardpetro.in">Info@standardpetro.in</a>.';
-  }
-});
-</script>
+<script src="/theme/lead-form.js" defer></script>
 </div></section>
 </main>
 <footer class="ms-foot"><div class="ms-wrap">
@@ -76,4 +60,5 @@ document.getElementById('sp-contact').addEventListener('submit', async (e) => {
   <div class="ms-foot-bar"><span>© 2026 Standard Petro India Pvt. Ltd.</span><span><a href="/contact">Privacy Policy</a> <a href="/contact">Terms of Use</a></span></div>
 </div></footer>
 <script src="/theme/ms.js" defer></script>
+<script src="/theme/pulse.js" defer></script>
 </body></html>
