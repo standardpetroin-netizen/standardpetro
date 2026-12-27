@@ -457,12 +457,11 @@
     $('dnNote').textContent = 'Saved in Standard Petro records · RSM ' + (quotation.rsmMobile || P.rsmMobile);
 
     var pdf = $('dnPdf');
-    if (quotation.pdfPath) {
-      pdf.href = PT.assetUrl(quotation.pdfPath);
-      pdf.hidden = false;
-    } else {
-      pdf.hidden = true;
-    }
+    pdf.hidden = false;
+    pdf.onclick = function () {
+      if (window.SPQuotePDF) { window.SPQuotePDF.download(quotation); return; }
+      if (quotation.pdfPath) window.open(PT.assetUrl(quotation.pdfPath), '_blank', 'noopener');
+    };
 
     var waShare = $('dnWaShare');
     if (share && share.whatsappShareUrl) { waShare.href = share.whatsappShareUrl; waShare.hidden = false; }

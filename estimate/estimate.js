@@ -3,7 +3,7 @@
   'use strict';
 
   var API = 'https://apps-agent-114e3a85.base44.app/functions';
-  var ASSET = 'https://api.standardpetro.in';
+  var ASSET = ''; /* the old api host is gone; assets are served from the site */
   var $ = function (id) { return document.getElementById(id); };
 
   function assetUrl(p) {
@@ -145,14 +145,13 @@
       mileSec.hidden = true;
     }
 
-    // actions
+    // actions: the PDF is generated in the browser from this estimate
     var pdf = $('estPdf');
-    if (t.pdfPath) {
-      pdf.href = assetUrl(t.pdfPath);
-      pdf.hidden = false;
-    } else {
-      pdf.hidden = true;
-    }
+    pdf.hidden = false;
+    pdf.onclick = function () {
+      if (window.SPQuotePDF) { window.SPQuotePDF.download(t); return; }
+      if (t.pdfPath) window.open(assetUrl(t.pdfPath), '_blank', 'noopener');
+    };
 
     var wa = $('estWa');
     if (share && share.whatsappShareUrl) {

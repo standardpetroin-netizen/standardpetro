@@ -37,7 +37,7 @@ RewriteRule ^([a-z0-9-]+)/?$ /$1/index.html [L]
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
-  <FilesMatch "^(portal\.css|portal\.js|login\.js|dashboard\.js|quotation\.js|estimate\.js)$">
+  <FilesMatch "^(portal\.css|portal\.js|quote-pdf\.js|login\.js|dashboard\.js|quotation\.js|estimate\.js)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>

@@ -3,7 +3,7 @@
   'use strict';
 
   var API = 'https://apps-agent-114e3a85.base44.app/functions';
-  var ASSET_BASE = 'https://api.standardpetro.in';
+  var ASSET_BASE = ''; /* the old api host is gone; assets are served from the site */
 
   function token() { return localStorage.getItem('partnerToken'); }
 

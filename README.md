@@ -49,6 +49,22 @@ now: `estimate/index.html` + `estimate/estimate.js`, using `theme/ms.css` and
 canopy size, line items with subtotal, GST and grand total, payment schedule, RSM contact,
 and Download PDF / WhatsApp / Copy link / New quotation actions.
 
+## Quotation PDF (generated in the browser)
+
+`theme/quote-pdf.js` builds a real A4 PDF from the quotation data the backend already
+returns, so "Download PDF" works without a server-side renderer: the partner wizard's done
+step (`/partner/quotation/new`), the public form (`/quotation`, after submitting) and the
+client estimate page (`/estimate/<token>`) all call `SPQuotePDF.download(data)`.
+
+The document carries the company block (name, GSTIN, Indore address, phone, email,
+website), the client and oil-company details, canopy size, the line-item table with rate
+and amount, subtotal / GST / grand total, the amount in words, the payment schedule, the
+RSM contact and an authorised-signatory block, with page numbers on multi-page quotes.
+
+The PDF uses the base-14 Helvetica faces, which have no rupee glyph, so amounts print as
+`Rs 7,99,568` (the web pages keep `₹`). There is no stored file: the PDF is built from the
+record each time it is downloaded, so it always matches the saved quotation.
+
 ## The app is still here
 
 The original single-page app shell is kept as `app.html` with its bundle in `assets/`.

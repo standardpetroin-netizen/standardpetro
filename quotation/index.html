@@ -155,16 +155,18 @@
       if (!d.success) throw new Error(d.message || 'Submit failed');
       var pdf = d.data && (d.data.pdfUrl || d.data.pdf || d.data.quotationPdf);
       setStatus('Quotation submitted. Our team will confirm it on ' + (data.mobile || 'your number') + '.', 'ok');
-      if (pdf) {
-        var a = document.createElement('a');
-        a.href = String(pdf).replace(/^http:/, 'https:');
-        a.textContent = 'Download your quotation PDF';
-        a.className = 'ms-btn';
-        a.style.marginTop = '12px';
-        a.target = '_blank'; a.rel = 'noopener';
-        $('q-status').appendChild(document.createElement('br'));
-        $('q-status').appendChild(a);
-      }
+      var doc = Object.assign({}, calc, data, d.data || {});
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ms-btn';
+      btn.textContent = 'Download your quotation PDF';
+      btn.style.marginTop = '12px';
+      btn.addEventListener('click', function () {
+        if (pdf) { window.open(String(pdf).replace(/^http:/, 'https:'), '_blank', 'noopener'); return; }
+        if (window.SPQuotePDF) window.SPQuotePDF.download(doc);
+      });
+      $('q-status').appendChild(document.createElement('br'));
+      $('q-status').appendChild(btn);
     }).catch(function (err) {
       setStatus(err.message || 'Could not submit. Please call +91 7389654447.', 'err');
       $('q-send').disabled = false;
@@ -182,6 +184,7 @@
 </div>
 <div class="ms-foot-bar"><span>© 2026 Standard Petro India Pvt. Ltd.</span><span><a href="/contact">Privacy Policy</a> <a href="/contact">Terms of Use</a></span></div>
 </div></footer>
+<script src="/theme/quote-pdf.js"></script>
 <script src="/theme/ms.js" defer></script>
 <script src="/theme/pulse.js" defer></script>
 </body></html>
