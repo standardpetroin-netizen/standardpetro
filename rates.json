@@ -45,25 +45,25 @@
   },
   "inputs": {
     "steel": {
-      "label": "MS structural steel",
+      "label": "MS structural steel (primary sections)",
       "unit": "INR/kg",
-      "value": null,
-      "asOn": null,
-      "source": null
+      "value": 61,
+      "asOn": "2026-12-27",
+      "source": "Primary sections quoted Rs 60,500-62,000 per MT in December 2026 (nexizo.ai MS angle price page); retail MS angle Rs 55/kg on IndiaMART. Baseline only, no rate change applied."
     },
     "giSheet": {
       "label": "GI sheet 0.50 mm",
       "unit": "INR/sqm",
-      "value": null,
-      "asOn": null,
-      "source": null
+      "value": 300,
+      "asOn": "2026-12-27",
+      "source": "Derived: 0.50 mm sheet is about 3.93 kg/sqm, at Rs 70-90/kg for 0.50 mm GI sheet (IndiaMART, TradeIndia) gives roughly Rs 275-355/sqm. Baseline only."
     },
     "labour": {
       "label": "Skilled fabrication labour",
       "unit": "INR/day",
-      "value": null,
-      "asOn": null,
-      "source": null
+      "value": 958,
+      "asOn": "2026-12-27",
+      "source": "Statutory minimum for skilled workers, Rs 954-958 per day from 1 April 2026 (comply360 minimum wage library). Market rates in Indore are usually higher. Baseline only."
     }
   },
   "history": [],
