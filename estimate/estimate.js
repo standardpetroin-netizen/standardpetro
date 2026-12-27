@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var API = 'https://api.standardpetro.in/api';
+  var API = 'https://apps-agent-114e3a85.base44.app/functions';
   var ASSET = 'https://api.standardpetro.in';
   var $ = function (id) { return document.getElementById(id); };
 
@@ -31,7 +31,7 @@
   try { token = match ? decodeURIComponent(match[1]) : ''; } catch (e) { token = ''; }
   if (!token) { showError('This estimate link is missing its reference.'); return; }
 
-  fetch(API + '/quotations/public/' + encodeURIComponent(token))
+  fetch(API + '/quotePublic', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token }) })
     .then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) { return { res: res, data: data }; });
     })

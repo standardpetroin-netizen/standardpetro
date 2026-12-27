@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var API = 'https://api.standardpetro.in/api';
+  var API = 'https://apps-agent-114e3a85.base44.app/functions';
   var ASSET_BASE = 'https://api.standardpetro.in';
 
   function token() { return localStorage.getItem('partnerToken'); }
@@ -26,32 +26,50 @@
     return true;
   }
 
+  function route(path, opts) {
+    var body = {};
+    if (opts.body) { try { body = typeof opts.body === 'string' ? JSON.parse(opts.body) : opts.body; } catch (e) { body = {}; } }
+    var tk = token(), m;
+    if (path === '/channel-partners/login') return ['partnerLogin', body];
+    if (path === '/channel-partners/profile') return ['partnerProfile', { token: tk }];
+    if (path === '/leads/my-leads') return ['partnerGet', { action: 'leads', token: tk }];
+    if (path === '/leads') return ['partnerCreateLead', Object.assign({ token: tk }, body)];
+    if ((m = path.match(/^\/leads\/my-leads\/([^/]+)\/side-visit-report$/))) return ['partnerReport', Object.assign({ token: tk, id: m[1] }, body)];
+    if (path === '/notifications') return ['partnerGet', { action: 'notifications', token: tk }];
+    if (path === '/quotations/config') return ['quoteConfig', {}];
+    if (path === '/quotations/calculate') return ['quoteCalculate', body];
+    if (path === '/quotations') return ['quoteCreate', Object.assign({ token: tk }, body)];
+    if ((m = path.match(/^\/quotations\/([^/]+)\/share$/))) return ['quoteShare', { token: tk, id: m[1] }];
+    if ((m = path.match(/^\/quotations\/public\/([^/]+)$/))) return ['quotePublic', { token: m[1] }];
+    return null;
+  }
+
   function api(path, opts) {
     opts = opts || {};
-    var headers = new Headers(opts.headers || {});
-    var t = token();
-    if (opts.auth !== false && t) headers.set('Authorization', 'Bearer ' + t);
-    var init = { method: opts.method || 'GET', headers: headers };
-    if (opts.body !== undefined) {
-      init.body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body);
-      if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-    }
-    return fetch(API + (path.charAt(0) === '/' ? path : '/' + path), init).catch(function () {
+    var r = route(path, opts);
+    if (!r) return Promise.resolve(new Response(JSON.stringify({ success: false, message: 'Unknown endpoint' }), { status: 404, headers: { 'Content-Type': 'application/json' } }));
+    return fetch(API + '/' + r[0], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r[1]) }).catch(function () {
       var err = new Error('Could not reach the server. Check your connection and try again.');
       err.network = true;
       throw err;
     }).then(function (res) {
       if (res.status === 401 && opts.auth !== false) {
-        return res.clone().json().catch(function () { return null; }).then(function (j) {
-          var m = 'Your session has expired. Please sign in again.';
-          toLogin('expired=1&message=' + encodeURIComponent(m));
-          var err = new Error(m);
-          err.status = 401;
-          throw err;
-        });
+        toLogin('expired=1');
+        var err = new Error('Your session has expired. Please sign in again.');
+        err.status = 401;
+        throw err;
       }
       return res;
     });
+  }
+
+  function alias(x) {
+    if (Array.isArray(x)) { x.forEach(alias); return x; }
+    if (x && typeof x === 'object') {
+      if (x.id && !x._id) x._id = x.id;
+      Object.keys(x).forEach(function (k) { if (k !== '_id') alias(x[k]); });
+    }
+    return x;
   }
 
   function apiJson(path, opts) {
@@ -64,7 +82,7 @@
           err.data = data;
           throw err;
         }
-        return data;
+        return alias(data);
       });
     });
   }

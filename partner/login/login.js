@@ -51,7 +51,7 @@
     btn.disabled = true;
     btn.innerHTML = '<span class="pt-spin"></span>Signing in…';
 
-    fetch(window.PT.API + '/channel-partners/login', {
+    fetch(window.PT.API + '/partnerLogin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: e, password: p })

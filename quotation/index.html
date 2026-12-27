@@ -68,7 +68,7 @@
 
 <script>
 (function () {
-  var API = 'https://api.standardpetro.in/api';
+  var API = 'https://apps-agent-114e3a85.base44.app/functions';
   var cfg = null, companies = [], selected = '', calc = null;
   var $ = function (id) { return document.getElementById(id); };
   var money = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); };
@@ -79,7 +79,7 @@
     el.className = 'ms-small' + (kind === 'err' ? ' ms-err' : kind === 'ok' ? ' ms-ok' : '');
   }
 
-  fetch(API + '/quotations/config').then(function (r) { return r.json(); }).then(function (d) {
+  fetch(API + '/quoteConfig', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (d) {
     cfg = d.data || {};
     companies = cfg.companies || [];
     var box = $('q-companies');
@@ -126,7 +126,7 @@
     if (!w || !l) { setStatus('Enter canopy width and length in metres.', 'err'); return; }
     if (!selected) { setStatus('Choose an oil company first.', 'err'); return; }
     setStatus('Calculating…');
-    fetch(API + '/quotations/calculate', {
+    fetch(API + '/quoteCalculate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ width: w, length: l, companyId: selected })
     }).then(function (r) { return r.json(); }).then(function (d) {
@@ -149,7 +149,7 @@
     data.generatePdf = true;
     setStatus('Submitting…');
     $('q-send').disabled = true;
-    fetch(API + '/quotations/public', {
+    fetch(API + '/quoteCreate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.success) throw new Error(d.message || 'Submit failed');
