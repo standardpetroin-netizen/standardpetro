@@ -26,8 +26,13 @@ RewriteRule ^estimate/[^/]+/?$ /estimate/index.html [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^partner/.*$ /partner/login [R=302,L]
 
+# Partner admin panel (static pages in the new design)
+RewriteRule ^admin/?$ /admin/index.html [L]
+RewriteRule ^admin/login/?$ /admin/login/index.html [L]
+RewriteRule ^admin-login/?$ /admin/login [R=301,L]
+
 # Internal tools still served by the original single-page app shell
-RewriteRule ^(admin|admin-login|leads|notifications|unauthorized|seo|team)(/.*)?$ /app.html [L]
+RewriteRule ^(leads|notifications|unauthorized|seo|team)(/.*)?$ /app.html [L]
 RewriteRule ^(blog|portfolio)/[^/]+/?$ /app.html [L]
 RewriteRule ^contact/(success|thank-you)/?$ /app.html [L]
 
@@ -41,7 +46,7 @@ RewriteRule ^([a-z0-9-]+)/?$ /$1/index.html [L]
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
-  <FilesMatch "^(portal\.css|portal\.js|quote-pdf\.js|rates\.json|login\.js|dashboard\.js|quotation\.js|estimate\.js)$">
+  <FilesMatch "^(portal\.css|portal\.js|quote-pdf\.js|rates\.json|login\.js|admin\.js|dashboard\.js|quotation\.js|estimate\.js)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>

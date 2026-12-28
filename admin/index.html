@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Partner Admin | Standard Petro India</title>
+<link rel="icon" href="/logo.png"/>
+<link rel="stylesheet" href="/theme/ms.css"/>
+<link rel="stylesheet" href="/theme/portal.css"/>
+</head>
+<body>
+<a class="ms-skip" href="#main">Skip to main content</a>
+<div class="pt-bar"><div class="ms-wrap pt-bar-in">
+  <span class="pt-bar-k">Standard Petro · Admin</span>
+  <nav class="pt-tabs" aria-label="Admin">
+    <a class="pt-tab on" href="#partners" data-tab="partners">Partners</a>
+    <a class="pt-tab" href="#credits" data-tab="credits">Credits</a>
+    <a class="pt-tab" href="#redemptions" data-tab="redemptions">Redemptions</a>
+    <a class="pt-tab" href="#leads" data-tab="leads">Leads</a>
+  </nav>
+  <div class="pt-bar-r">
+    <div class="pt-user"><b id="adminName">Admin</b><span>Standard Petro</span></div>
+    <button class="ms-btn ms-btn-sec sm" id="signOut" type="button">Sign out</button>
+  </div>
+</div></div>
+
+<main id="main" class="pt-main">
+  <div class="ms-wrap">
+    <div class="pt-pagehead">
+      <div>
+        <p class="pt-eyebrow">Channel partner programme</p>
+        <h1 class="pt-h1">Partner admin</h1>
+        <p class="pt-sub">Approve partners, release credits, decide redemptions and assign leads.</p>
+      </div>
+    </div>
+
+    <div id="loadErr" class="pt-alert error" role="alert" hidden></div>
+
+    <section class="pt-stats" aria-label="Summary">
+      <div class="pt-stat"><p class="pt-stat-k">Partners</p><p class="pt-stat-v" id="stTotal">0</p><small>Registered accounts</small></div>
+      <div class="pt-stat"><p class="pt-stat-k">Approved</p><p class="pt-stat-v" id="stApproved">0</p><small>Can sign in</small></div>
+      <div class="pt-stat"><p class="pt-stat-k">Waiting</p><p class="pt-stat-v" id="stPending">0</p><small>Need approval or details</small></div>
+      <div class="pt-stat"><p class="pt-stat-k">Credit balance</p><p class="pt-stat-v" id="stCredit">₹0</p><small>Across all partners</small></div>
+      <div class="pt-stat earn"><p class="pt-stat-k">Redemptions</p><p class="pt-stat-v" id="stRedeem">0</p><small>Waiting for a decision</small></div>
+    </section>
+
+    <section class="pt-card" id="sec-partners">
+      <div class="pt-card-h">
+        <h2 class="pt-card-t">Partners</h2>
+        <div class="pt-actions"><button class="ms-btn sm" id="btnAddPartner" type="button">Add partner</button></div>
+      </div>
+      <div class="pt-tablewrap">
+        <table class="pt-table">
+          <thead><tr><th>Code</th><th>Partner</th><th>Contact</th><th>Territory</th><th>Status</th><th class="r">Credit</th><th>Actions</th></tr></thead>
+          <tbody id="partnersBody"><tr><td colspan="7" class="pt-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <form class="pt-form" id="addPartnerForm" hidden>
+        <div class="pt-grid2">
+          <label class="pt-field">Name <input name="name" required/></label>
+          <label class="pt-field">Mobile (10 digit) <input name="phone" inputmode="tel"/></label>
+          <label class="pt-field">Email <input name="email" type="email"/></label>
+          <label class="pt-field">Territory city <input name="territoryCity"/></label>
+          <label class="pt-field">Temporary password <input name="password" required minlength="8"/></label>
+        </div>
+        <p class="pt-hint">Give a temporary password and ask the partner to change it after the first sign in.</p>
+        <p class="pt-fielderr" id="addPartnerErr" hidden></p>
+        <div class="pt-actions">
+          <button class="ms-btn" type="submit">Create and approve</button>
+          <button class="ms-btn ms-btn-sec" type="button" id="btnCancelPartner">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="pt-card" id="sec-credits">
+      <div class="pt-card-h"><h2 class="pt-card-t">Release credit</h2></div>
+      <form class="pt-form" id="creditForm">
+        <div class="pt-grid2">
+          <label class="pt-field">Partner
+            <select name="partnerId" id="creditPartner" required></select>
+          </label>
+          <label class="pt-field">Amount (₹) <input name="amount" inputmode="decimal" required placeholder="25000"/></label>
+          <label class="pt-field">Type
+            <select name="sourceType">
+              <option value="direct">Direct sale</option>
+              <option value="territory_indirect">Indirect sale in 100 km</option>
+              <option value="company_lead">Company lead in territory</option>
+              <option value="adjustment">Adjustment</option>
+            </select>
+          </label>
+          <label class="pt-field">Reference (quotation no. or note) <input name="reference"/></label>
+        </div>
+        <label class="pt-field">Reason <input name="reason" placeholder="Deal completed and payment realised"/></label>
+        <p class="pt-fielderr" id="creditErr" hidden></p>
+        <div class="pt-actions"><button class="ms-btn" type="submit">Release credit</button></div>
+      </form>
+      <div class="pt-tablewrap">
+        <table class="pt-table">
+          <thead><tr><th>Date</th><th>Partner</th><th>Type</th><th>Reason</th><th class="r">Amount</th></tr></thead>
+          <tbody id="creditsBody"><tr><td colspan="5" class="pt-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pt-card" id="sec-redemptions">
+      <div class="pt-card-h"><h2 class="pt-card-t">Redemption requests</h2></div>
+      <div class="pt-tablewrap">
+        <table class="pt-table">
+          <thead><tr><th>Date</th><th>Partner</th><th>Mode</th><th>Note</th><th class="r">Amount</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="redemptionsBody"><tr><td colspan="7" class="pt-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pt-card" id="sec-leads">
+      <div class="pt-card-h"><h2 class="pt-card-t">Leads</h2></div>
+      <div class="pt-tablewrap">
+        <table class="pt-table">
+          <thead><tr><th>Date</th><th>Client</th><th>City</th><th>Partner</th><th>Source</th><th>Status</th><th>Assign to</th></tr></thead>
+          <tbody id="leadsBody"><tr><td colspan="7" class="pt-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

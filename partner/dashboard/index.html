@@ -73,6 +73,45 @@
         <div class="pt-stat earn"><p class="pt-stat-k">Total earnings</p><p class="pt-stat-v" id="stEarn">₹0</p><small>Commission credited</small></div>
       </section>
 
+      <section class="pt-card" aria-label="Credits and redemption">
+        <div class="pt-card-h">
+          <h2 class="pt-card-t">Credits &amp; redemption</h2>
+          <div class="pt-actions"><button class="ms-btn sm" id="btnRedeem" type="button">Request redemption</button></div>
+        </div>
+        <div class="pt-tiles">
+          <div class="pt-tile"><p class="pt-stat-k">Available credit</p><p class="pt-stat-v" id="crBalance">₹0</p></div>
+          <div class="pt-tile"><p class="pt-stat-k">Earned</p><p class="pt-stat-v" id="crEarned">₹0</p></div>
+          <div class="pt-tile"><p class="pt-stat-k">Redeemed</p><p class="pt-stat-v" id="crRedeemed">₹0</p></div>
+        </div>
+        <form class="pt-form" id="redeemForm" hidden>
+          <div class="pt-grid2">
+            <label class="pt-field">Amount (₹) <input name="amount" inputmode="decimal" required placeholder="10000"/></label>
+            <label class="pt-field">Use for
+              <select name="mode">
+                <option value="withdrawal">Withdrawal</option>
+                <option value="renovation">Petrol pump renovation</option>
+                <option value="product">Petrol pump products</option>
+              </select>
+            </label>
+          </div>
+          <label class="pt-field">Note <input name="note" placeholder="Optional"/></label>
+          <p class="pt-fielderr" id="redeemErr" hidden></p>
+          <div class="pt-actions"><button class="ms-btn" type="submit">Send request</button></div>
+        </form>
+        <div class="pt-tablewrap">
+          <table class="pt-table">
+            <thead><tr><th>Date</th><th>Type</th><th>Reason</th><th class="r">Amount</th></tr></thead>
+            <tbody id="creditBody"><tr><td colspan="4" class="pt-empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pt-tablewrap">
+          <table class="pt-table">
+            <thead><tr><th>Date</th><th>Request</th><th class="r">Amount</th><th>Status</th></tr></thead>
+            <tbody id="redeemBody"><tr><td colspan="4" class="pt-empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="pt-card" aria-label="Lead management">
         <div class="pt-card-h">
           <h2 class="pt-card-t">Lead management</h2>

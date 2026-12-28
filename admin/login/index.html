@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Admin Sign In | Standard Petro India</title>
+<link rel="icon" href="/logo.png"/>
+<link rel="stylesheet" href="/theme/ms.css"/>
+<link rel="stylesheet" href="/theme/portal.css"/>
+</head>
+<body>
+<a class="ms-skip" href="#main">Skip to main content</a>
+<main id="main" class="pt-auth">
+  <div class="pt-auth-card">
+    <a class="pt-auth-back" href="/">← Standard Petro</a>
+    <h1 class="pt-auth-title">Admin sign in</h1>
+    <p class="pt-sub">Partner approvals, credits, redemptions and leads.</p>
+    <div id="flash"></div>
+    <form class="pt-form" id="loginForm" novalidate>
+      <label class="pt-field">Email
+        <input id="email" name="email" type="email" autocomplete="username" required placeholder="info@standardpetro.in"/>
+      </label>
+      <label class="pt-field">Password
+        <input id="password" name="password" type="password" autocomplete="current-password" required/>
+      </label>
+      <p class="pt-fielderr" id="formErr" hidden></p>
+      <button class="ms-btn" id="loginBtn" type="submit">Sign in</button>
+    </form>
+    <p class="pt-auth-foot">Standard Petro India Pvt. Ltd. · Admin only</p>
+  </div>
+</main>
+<script src="/admin/login/login.js"></script>
+</body>
+</html>

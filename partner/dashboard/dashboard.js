@@ -18,6 +18,7 @@
   var filtersEl = $('filters');
 
   var FILTERS = ['all', 'New', 'Pending', 'In Progress', 'Processing', 'Completed'];
+  var credits = [], redemptions = [], creditSummary = {};
 
   /* ---------- load ---------- */
   function load() {
@@ -52,6 +53,79 @@
       notifs = (r && r.success && Array.isArray(r.data)) ? r.data : [];
       renderNotifs();
     }).catch(function () { renderNotifs(); });
+
+    loadCredits();
+  }
+
+  /* ---------- credits & redemption ---------- */
+  function loadCredits() {
+    PT.apiJson('/credits').then(function (r) {
+      creditSummary = (r && r.summary) || {};
+      credits = (r && Array.isArray(r.data)) ? r.data : [];
+      renderCredits();
+    }).catch(function () { renderCredits(); });
+
+    PT.apiJson('/redemptions').then(function (r) {
+      redemptions = (r && Array.isArray(r.data)) ? r.data : [];
+      renderRedeems();
+    }).catch(function () { renderRedeems(); });
+  }
+
+  function money(n) { return PT.money ? PT.money(n) : '\u20b9' + (Number(n) || 0).toLocaleString('en-IN'); }
+
+  function row(tbody, cols, text) {
+    tbody.innerHTML = '';
+    var tr = document.createElement('tr');
+    var td = document.createElement('td');
+    td.colSpan = cols; td.className = 'pt-empty'; td.textContent = text;
+    tr.appendChild(td); tbody.appendChild(tr);
+  }
+
+  function cell(tr, text, cls) {
+    var td = document.createElement('td');
+    if (cls) td.className = cls;
+    td.textContent = text == null || text === '' ? '\u2014' : String(text);
+    tr.appendChild(td);
+  }
+
+  function shortDate(v) {
+    var d = new Date(v);
+    if (isNaN(d)) return '\u2014';
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' });
+  }
+
+  function renderCredits() {
+    var tb = $('creditBody');
+    if (!tb) return;
+    $('crBalance').textContent = money(creditSummary.balance || 0);
+    $('crEarned').textContent = money(creditSummary.earned || 0);
+    $('crRedeemed').textContent = money(creditSummary.redeemed || 0);
+    $('stEarn').textContent = money(creditSummary.earned || 0);
+    tb.innerHTML = '';
+    if (!credits.length) { row(tb, 4, 'No credit entries yet.'); return; }
+    credits.slice(0, 20).forEach(function (c) {
+      var tr = document.createElement('tr');
+      cell(tr, shortDate(c.created_date));
+      cell(tr, c.sourceType || c.kind);
+      cell(tr, c.reason);
+      cell(tr, (c.kind === 'redeem' ? '-' : '') + money(c.amount), 'r');
+      tb.appendChild(tr);
+    });
+  }
+
+  function renderRedeems() {
+    var tb = $('redeemBody');
+    if (!tb) return;
+    tb.innerHTML = '';
+    if (!redemptions.length) { row(tb, 4, 'No redemption requests yet.'); return; }
+    redemptions.forEach(function (r) {
+      var tr = document.createElement('tr');
+      cell(tr, shortDate(r.created_date));
+      cell(tr, r.mode);
+      cell(tr, money(r.amount), 'r');
+      cell(tr, r.status);
+      tb.appendChild(tr);
+    });
   }
 
   /* ---------- render ---------- */
@@ -380,6 +454,38 @@
       btn.textContent = 'Submit report';
     });
   });
+
+  var btnRedeem = $('btnRedeem');
+  if (btnRedeem) {
+    btnRedeem.addEventListener('click', function () {
+      var f = $('redeemForm');
+      f.hidden = !f.hidden;
+    });
+  }
+
+  var redeemForm = $('redeemForm');
+  if (redeemForm) {
+    redeemForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = ev.target, e = $('redeemErr');
+      e.hidden = true;
+      var amount = Number(f.amount.value);
+      if (!amount || amount <= 0) { e.textContent = 'Enter the amount you want to redeem.'; e.hidden = false; return; }
+      PT.apiJson('/redemptions/request', {
+        method: 'POST',
+        body: { amount: amount, mode: f.mode.value, note: f.note.value.trim() }
+      }).then(function (r) {
+        if (!r || !r.success) throw new Error((r && r.message) || 'Could not send the request');
+        f.reset();
+        f.hidden = true;
+        PT.toast('Redemption request sent to Standard Petro.');
+        loadCredits();
+      }).catch(function (err2) {
+        e.textContent = (err2 && err2.message) || 'Could not send the request';
+        e.hidden = false;
+      });
+    });
+  }
 
   load();
 })();
