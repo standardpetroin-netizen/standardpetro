@@ -46,7 +46,8 @@
     showErr('');
     var e = email.value.trim();
     var p = pass.value;
-    if (!e || !p) { showErr('Enter your email address and password.'); return; }
+    if (!e || !p) { showErr('Enter your email or mobile number and password.'); return; }
+    var who = e.indexOf('@') > -1 ? { email: e } : { phone: e.replace(/\D/g, '') };
 
     btn.disabled = true;
     btn.innerHTML = '<span class="pt-spin"></span>Signing in…';
@@ -54,14 +55,14 @@
     fetch(window.PT.API + '/partnerLogin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: e, password: p })
+      body: JSON.stringify(Object.assign({ password: p }, who))
     }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) {
         if (!res.ok || !data || !data.token) {
           throw new Error((data && data.message) || 'Login failed. Please try again.');
         }
         localStorage.setItem('partnerToken', data.token);
-        localStorage.setItem('partnerData', JSON.stringify(data.partner || {}));
+        localStorage.setItem('partnerData', JSON.stringify(data.partner || data.data || {}));
         window.location.replace('/partner/dashboard');
       });
     }).catch(function (ex) {

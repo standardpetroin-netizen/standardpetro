@@ -23,14 +23,14 @@ every page: `theme/ms.css`. No webfont requests, no gradients, no photo hero.
 | `/careers` | `careers/index.html` |
 | `/channel-partner` | `channel-partner/index.html` |
 | `/our-team` | `our-team/index.html` |
-| `/contact` | `contact/index.html` (form posts to `https://api.standardpetro.in/api/contact`) |
+| `/contact` | `contact/index.html` (form posts to the `siteLead` function) |
 
 ## Channel Partner portal (static, new design)
 
 The partner area is no longer served by the old app shell. It is rebuilt as static pages in
 the same Microsoft.com design language, using `theme/ms.css` plus `theme/portal.css`, with
-the same API at `https://api.standardpetro.in/api` and the same `partnerToken` /
-`partnerData` localStorage keys, so existing partner logins keep working.
+the Base44 backend at `https://superagent-2379cc25.base44.app/functions` and the same
+`partnerToken` / `partnerData` localStorage keys.
 
 | URL | File | What it does |
 | --- | --- | --- |
@@ -64,6 +64,24 @@ RSM contact and an authorised-signatory block, with page numbers on multi-page q
 The PDF uses the base-14 Helvetica faces, which have no rupee glyph, so amounts print as
 `Rs 7,99,568` (the web pages keep `₹`). There is no stored file: the PDF is built from the
 record each time it is downloaded, so it always matches the saved quotation.
+
+
+## Partner + quotation backend (current)
+
+The partner portal, the public quotation form and the client estimate page all run on the
+Base44 app `superagent-2379cc25.base44.app`, functions:
+
+| Function | Used for |
+| --- | --- |
+| `partnerRegister` | channel partner application (status `pending` until approved) |
+| `partnerLogin` / `partnerProfile` | sign in with email **or** mobile, session token |
+| `partnerApi` | `leads`, `notifications`, `credits`, `redemptions`, `requestRedemption`, `createLead`, `report` |
+| `quoteApi` | `config`, `calculate`, `create`, `share`, `public`, `list` |
+| `adminApi` | `login`, `partners`, `approvePartner`, `updatePartner`, `credit`, `redemptions`, `decideRedemption`, `leads`, `assignLead` |
+
+`quoteApi` prices every quotation from `rates.json` (see `docs/rate-card.md`) and returns
+`ratesAsOn`, which the PDF prints. Entities: Partner, CreditEntry, Redemption, PartnerLead,
+Quotation, Notification, AdminUser.
 
 ## The app is still here
 

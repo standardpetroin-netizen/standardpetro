@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var API = 'https://apps-agent-114e3a85.base44.app/functions';
+  var API = 'https://superagent-2379cc25.base44.app/functions';
   var ASSET_BASE = ''; /* the old api host is gone; assets are served from the site */
 
   function token() { return localStorage.getItem('partnerToken'); }
@@ -32,15 +32,18 @@
     var tk = token(), m;
     if (path === '/channel-partners/login') return ['partnerLogin', body];
     if (path === '/channel-partners/profile') return ['partnerProfile', { token: tk }];
-    if (path === '/leads/my-leads') return ['partnerGet', { action: 'leads', token: tk }];
-    if (path === '/leads') return ['partnerCreateLead', Object.assign({ token: tk }, body)];
-    if ((m = path.match(/^\/leads\/my-leads\/([^/]+)\/side-visit-report$/))) return ['partnerReport', Object.assign({ token: tk, id: m[1] }, body)];
-    if (path === '/notifications') return ['partnerGet', { action: 'notifications', token: tk }];
-    if (path === '/quotations/config') return ['quoteConfig', {}];
-    if (path === '/quotations/calculate') return ['quoteCalculate', body];
-    if (path === '/quotations') return ['quoteCreate', Object.assign({ token: tk }, body)];
-    if ((m = path.match(/^\/quotations\/([^/]+)\/share$/))) return ['quoteShare', { token: tk, id: m[1] }];
-    if ((m = path.match(/^\/quotations\/public\/([^/]+)$/))) return ['quotePublic', { token: m[1] }];
+    if (path === '/leads/my-leads') return ['partnerApi', { action: 'leads', token: tk }];
+    if (path === '/leads') return ['partnerApi', Object.assign({ action: 'createLead', token: tk }, body)];
+    if ((m = path.match(/^\/leads\/my-leads\/([^/]+)\/side-visit-report$/))) return ['partnerApi', { action: 'report', token: tk, id: m[1], report: body }];
+    if (path === '/notifications') return ['partnerApi', { action: 'notifications', token: tk }];
+    if (path === '/credits') return ['partnerApi', { action: 'credits', token: tk }];
+    if (path === '/redemptions') return ['partnerApi', { action: 'redemptions', token: tk }];
+    if (path === '/redemptions/request') return ['partnerApi', Object.assign({ action: 'requestRedemption', token: tk }, body)];
+    if (path === '/quotations/config') return ['quoteApi', { action: 'config' }];
+    if (path === '/quotations/calculate') return ['quoteApi', Object.assign({ action: 'calculate' }, body)];
+    if (path === '/quotations') return ['quoteApi', Object.assign({ action: 'create', token: tk }, body)];
+    if ((m = path.match(/^\/quotations\/([^/]+)\/share$/))) return ['quoteApi', { action: 'share', token: tk, id: m[1] }];
+    if ((m = path.match(/^\/quotations\/public\/([^/]+)$/))) return ['quoteApi', { action: 'public', token: m[1] }];
     return null;
   }
 

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var API = 'https://apps-agent-114e3a85.base44.app/functions';
+  var API = 'https://superagent-2379cc25.base44.app/functions';
   var ASSET = ''; /* the old api host is gone; assets are served from the site */
   var $ = function (id) { return document.getElementById(id); };
 
@@ -31,7 +31,7 @@
   try { token = match ? decodeURIComponent(match[1]) : ''; } catch (e) { token = ''; }
   if (!token) { showError('This estimate link is missing its reference.'); return; }
 
-  fetch(API + '/quotePublic', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token }) })
+  fetch(API + '/quoteApi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'public', token: token }) })
     .then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) { return { res: res, data: data }; });
     })
