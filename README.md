@@ -49,6 +49,18 @@ now: `estimate/index.html` + `estimate/estimate.js`, using `theme/ms.css` and
 canopy size, line items with subtotal, GST and grand total, payment schedule, RSM contact,
 and Download PDF / WhatsApp / Copy link / New quotation actions.
 
+## Partner admin panel
+
+`/admin` (sign in at `/admin/login`) is a static page in the same design, backed by
+`adminApi` and `adminLedger` on the new Base44 backend. It lists partners with approve and
+block, releases credit against a partner with a source type (direct sale, indirect sale in
+the 100 km territory, company lead, adjustment), shows the credit ledger, decides
+redemption requests (approve, reject, mark paid) and assigns leads to partners.
+
+The partner dashboard now carries a "Credits & redemption" card: available credit, earned
+and redeemed totals, the credit ledger, a redemption request form (withdrawal, renovation
+or products) and the status of earlier requests.
+
 ## Quotation PDF (generated in the browser)
 
 `theme/quote-pdf.js` builds a real A4 PDF from the quotation data the backend already
