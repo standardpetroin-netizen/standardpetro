@@ -1,19 +1,19 @@
 {
-  "version": 3,
+  "version": 4,
   "currency": "INR",
   "gstRate": 0.18,
   "status": "market",
-  "effectiveFrom": "2026-12-27",
-  "updatedAt": "2026-12-27T13:43:18+05:30",
+  "effectiveFrom": "2027-01-01",
+  "updatedAt": "2027-01-01T09:12:06+05:30",
   "updatedBy": "ai-market-rate",
   "market": {
-    "asOn": "2026-12-27",
-    "packageRatePerSqm": 4500,
+    "asOn": "2027-01-01",
+    "packageRatePerSqm": 3999,
     "rangePerSqm": [
-      4500,
+      3999,
       6500
     ],
-    "basis": "Complete petrol pump canopy, supply and install, quoted per sqm of canopy. Dec 2026 quotes: VD Fabricon Indore Rs 4,500/sqm, Star PEB Rs 5,000/sqm, petrolpumpcanop.com Rs 6,500/sqm, GST extra. The lowest verified full-scope quote is used so the card stays competitive.",
+    "basis": "Complete petrol pump canopy, supply and install, quoted per sqm of canopy. Jan 2027 quotes: Reform Enterprises Indore Rs 3,999/sqm (petrol pump canopy fabrication and installation, IndiaMART, Indore listings updated 19 Dec 2026), R V Engineering Works Bhopal Rs 4,000/sqm (IndiaMART, Bhopal listings updated 28 Dec 2026), Shreeji Global Ventures Indore Rs 4,500/sqm (BPCL canopy with RVI), VD Fabricon Indore Rs 4,500/sqm, Star PEB Bhopal Rs 4,750/sqm (complete from civil foundation to RVI fascia), Ashish Enterprises and Baba Enterprises Indore Rs 6,500/sqm, all checked 1 Jan 2027. GST extra. The lowest verified full-scope quote is used so the card stays competitive.",
     "howItemsAreSet": "The six line rates keep the owner's own proportion and are scaled so a 240 sqm canopy with 64 rmt of fascia and gutter totals exactly the market package rate."
   },
   "base": {
@@ -33,39 +33,39 @@
     "structure": {
       "description": "Canopy structure with columns and rafters",
       "unit": "SQM",
-      "rate": 2310
+      "rate": 2055
     },
     "sheeting": {
       "description": "Roof sheeting with flashing and ridge cover",
       "unit": "SQM",
-      "rate": 510
+      "rate": 455
     },
     "ceiling": {
       "description": "False ceiling",
       "unit": "SQM",
-      "rate": 415
+      "rate": 370
     },
     "fascia": {
       "description": "RVI fascia",
       "unit": "RMT",
-      "rate": 1755
+      "rate": 1560
     },
     "gutter": {
       "description": "Gutter and downpipe",
       "unit": "RMT",
-      "rate": 715
+      "rate": 635
     },
     "civil": {
       "description": "Civil and foundation work",
       "unit": "SQM",
-      "rate": 605
+      "rate": 540
     }
   },
   "check": {
     "area": 240,
     "perimeter": 64,
-    "packageTotal": 1079680,
-    "perSqm": 4499,
+    "packageTotal": 961280,
+    "perSqm": 4005,
     "basePerSqm": 2823
   },
   "history": [
@@ -97,6 +97,37 @@
         "civil": {
           "from": 380,
           "to": 605
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "by": "ai-market-rate",
+      "note": "Repriced to the market package rate of Rs 3,999/sqm, keeping the owner's proportions.",
+      "lines": {
+        "structure": {
+          "from": 2310,
+          "to": 2055
+        },
+        "sheeting": {
+          "from": 510,
+          "to": 455
+        },
+        "ceiling": {
+          "from": 415,
+          "to": 370
+        },
+        "fascia": {
+          "from": 1755,
+          "to": 1560
+        },
+        "gutter": {
+          "from": 715,
+          "to": 635
+        },
+        "civil": {
+          "from": 605,
+          "to": 540
         }
       }
     }
