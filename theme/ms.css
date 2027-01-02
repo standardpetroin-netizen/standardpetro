@@ -23,7 +23,8 @@ a:hover{text-decoration:underline}
 .ms-head{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
 .ms-head-in{display:flex;align-items:center;gap:28px;height:64px}
 .ms-logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.01em}
-.ms-logo img{width:24px;height:24px;object-fit:contain}
+.ms-logo img{width:auto;height:36px;object-fit:contain;flex:0 0 auto}
+.ms-logo span{white-space:nowrap}
 .ms-logo:hover{text-decoration:none}
 .ms-nav{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow:hidden}
 .ms-nav a{color:var(--ink-2);font-size:13px;padding:8px 10px;white-space:nowrap}
@@ -97,7 +98,7 @@ a:hover{text-decoration:underline}
 
 /* hero brand panel (flat, no photography) */
 .ms-hero-panel{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:32px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
-.ms-hero-panel img{width:48px;height:48px;object-fit:contain}
+.ms-hero-panel img{width:auto;height:44px;object-fit:contain}
 .ms-panel-k{margin:0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
 .ms-panel-t{margin:0;font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
 .ms-panel-m{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
@@ -274,7 +275,7 @@ a:hover{text-decoration:underline}
 @media(max-width:560px){.ms-grid.c4{grid-template-columns:1fr}}
 
 /* ---- company logos ---- */
-.ms-logo{display:block;height:34px;width:auto;margin:0 0 14px;object-fit:contain}
+img.ms-logo{display:block;height:34px;width:auto;margin:0 0 14px;object-fit:contain}
 .ms-logo-txt{display:inline-flex;align-items:center;height:26px;padding:0 9px;margin-bottom:14px;border:1px solid var(--line);
   border-radius:2px;font-family:var(--disp);font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--ink)}
 .ms-logo-sm{height:20px;width:auto;vertical-align:-5px;margin-right:9px;object-fit:contain}
