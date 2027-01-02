@@ -1,0 +1,238 @@
+/* Standard Petro: quotation enquiry notifier.
+ *
+ * The public quotation form (/quotation) calls this the moment "Calculate estimate" is
+ * clicked, and again if the visitor submits, so the office gets the enquiry details at
+ * standardpetro.in@gmail.com straight away. The mail is sent through the app's connected
+ * Google Workspace account (Gmail send scope) with the client's address as Reply-To, so
+ * the team can reply straight to the enquiry.
+ *
+ * POST /functions/quoteLead
+ *   { action: 'notify', petrolPumpName, mobile, email, address, companyLabel, companyId,
+ *     width, length, area, columnQty, subtotal, gstRate, gstAmount, grandTotal,
+ *     lineItems[], serialNumber?, stage?, page?, hp? }
+ */
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.78';
+
+const TO = 'standardpetro.in@gmail.com';
+const CORS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: CORS });
+
+const MOBILE_RE = /^[6-9]\d{9}$/;
+const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+
+const clean = (v: unknown, max = 300) => String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').trim().slice(0, max);
+
+/** 9876543210, +91 98765 43210, 098765 43210 -> 9876543210 ('' when it is not a valid mobile) */
+function normaliseMobile(v: unknown) {
+  let d = String(v == null ? '' : v).replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return MOBILE_RE.test(d) ? d : '';
+}
+
+function inr(n: unknown) {
+  const v = Math.round(Number(n) || 0);
+  const s = String(Math.abs(v));
+  const last3 = s.slice(-3);
+  let rest = s.slice(0, -3);
+  if (rest) rest = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+  return (v < 0 ? '-' : '') + (rest ? rest + ',' + last3 : last3);
+}
+const money = (n: unknown) => 'Rs ' + inr(n);
+
+function escHtml(s: unknown) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function b64url(str: string) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function gmailToken(base44: any) {
+  const conn = await base44.asServiceRole.connectors.getConnection('googleworkspace');
+  const token = conn?.accessToken || '';
+  if (!token) throw new Error('Google Workspace is not connected.');
+  return token as string;
+}
+
+async function senderAddress(token: string) {
+  try {
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + token } });
+    if (r.ok) {
+      const d = await r.json();
+      if (d && d.email) return String(d.email);
+    }
+  } catch { /* fall back to the display name only */ }
+  return '';
+}
+
+function row(label: string, value: string, strong = false) {
+  if (!value) return '';
+  return '<tr><td style="padding:6px 12px 6px 0;color:#5b6472;font:13px Arial,sans-serif;vertical-align:top;white-space:nowrap">' +
+    escHtml(label) + '</td><td style="padding:6px 0;color:#111;font:' + (strong ? 'bold ' : '') +
+    '13px Arial,sans-serif;vertical-align:top">' + escHtml(value) + '</td></tr>';
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json({ success: false, message: 'Use POST.' }, 405);
+
+  let body: Record<string, any> = {};
+  try { body = await req.json(); } catch { return json({ success: false, message: 'Invalid JSON.' }, 400); }
+
+  /* honeypot: bots that fill the hidden field get a quiet success, nothing is sent */
+  if (clean(body.hp, 40)) return json({ success: true, skipped: true });
+
+  const mobile = normaliseMobile(body.mobile);
+  if (!mobile) return json({ success: false, message: 'Enter a valid 10-digit mobile number.' }, 400);
+  const email = clean(body.email, 160).toLowerCase();
+  if (!EMAIL_RE.test(email)) return json({ success: false, message: 'Enter a valid email ID.' }, 400);
+  const pump = clean(body.petrolPumpName, 160);
+  if (!pump) return json({ success: false, message: 'Petrol pump name is required.' }, 400);
+
+  const base44 = createClientFromRequest(req);
+  const company = clean(body.companyLabel || body.companyId || '', 80) || 'Canopy';
+  const width = clean(body.width, 12);
+  const length = clean(body.length, 12);
+  const area = clean(body.area, 12);
+  const columns = clean(body.columnQty, 12);
+  const grand = body.grandTotal;
+  const stage = clean(body.stage, 20) || 'estimate';
+  const serial = clean(body.serialNumber, 40);
+  const page = clean(body.page, 200);
+  const when = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+
+  const items: any[] = Array.isArray(body.lineItems) ? body.lineItems.slice(0, 20) : [];
+  const itemRows = items.map((it, i) => {
+    const qty = it.complimentary ? 'Complimentary' : clean(it.quantity, 12) + ' ' + clean(it.unit, 8);
+    const amount = it.complimentary ? '-' : money(it.amount);
+    return '<tr>' +
+      '<td style="padding:5px 8px;border-top:1px solid #e6e8ec;font:12px Arial,sans-serif;color:#333">' + (i + 1) + '</td>' +
+      '<td style="padding:5px 8px;border-top:1px solid #e6e8ec;font:12px Arial,sans-serif;color:#111">' + escHtml(clean(it.description, 220)) + '</td>' +
+      '<td style="padding:5px 8px;border-top:1px solid #e6e8ec;font:12px Arial,sans-serif;color:#333;white-space:nowrap">' + escHtml(qty) + '</td>' +
+      '<td style="padding:5px 8px;border-top:1px solid #e6e8ec;font:12px Arial,sans-serif;color:#333;text-align:right;white-space:nowrap">' + escHtml(amount) + '</td>' +
+      '</tr>';
+  }).join('');
+
+  const heading = stage === 'submitted'
+    ? 'Quotation submitted' + (serial ? ' · ' + serial : '')
+    : 'New estimate calculated';
+  const subject = (stage === 'submitted' ? 'Quotation submitted: ' : 'New estimate: ') +
+    pump + ' - ' + company + (area ? ' - ' + area + ' sqm' : '') + (grand != null ? ' - ' + money(grand) : '');
+
+  const group = (title: string) => '<tr><td colspan="2" style="padding:14px 0 4px;font:bold 11px Arial,sans-serif;color:#0067b8;' +
+    'letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #eef0f3">' + escHtml(title) + '</td></tr>';
+
+  const detailRows = [
+    group('Client details'),
+    row('Petrol pump', pump, true),
+    row('Mobile number', '+91 ' + mobile, true),
+    row('Email ID', email, true),
+    row('Site address', clean(body.address, 400)),
+    row('SAP code', clean(body.sapCode, 60)),
+    group('Estimate'),
+    row('Oil company', company),
+    row('Canopy size', width && length ? width + ' m x ' + length + ' m = ' + area + ' sqm' : area + ' sqm'),
+    row('Columns', columns),
+    row('Subtotal', body.subtotal != null ? money(body.subtotal) : ''),
+    row('GST', body.gstAmount != null ? money(body.gstAmount) + ' (' + Math.round((Number(body.gstRate) || 0.18) * 100) + '%)' : ''),
+    row('Grand total', grand != null ? money(grand) : '', true),
+    row('Quotation no.', serial),
+    row('Received', when),
+    row('Page', page)
+  ].join('');
+
+  const html = '<div style="background:#f5f6f8;padding:18px">' +
+    '<div style="max-width:720px;margin:0 auto;background:#fff;border:1px solid #e3e6ea;border-radius:6px;overflow:hidden">' +
+    '<div style="background:#131f3a;color:#fff;padding:14px 18px;font:bold 16px Arial,sans-serif">Standard Petro India Pvt. Ltd.</div>' +
+    '<div style="background:#0067b8;color:#fff;padding:10px 18px;font:bold 14px Arial,sans-serif">' + escHtml(heading) + '</div>' +
+    '<div style="padding:16px 18px">' +
+    '<p style="margin:0 0 12px;font:13px Arial,sans-serif;color:#333">A visitor filled the quotation form on standardpetro.in. Details below, reply to this mail to answer the client directly.</p>' +
+    '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%">' + detailRows + '</table>' +
+    (itemRows ? '<p style="margin:18px 0 6px;font:bold 13px Arial,sans-serif;color:#131f3a">Estimate lines</p>' +
+      '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;border:1px solid #e6e8ec">' +
+      '<tr style="background:#f0f2f5"><th style="padding:6px 8px;font:bold 11px Arial,sans-serif;color:#5b6472;text-align:left">#</th>' +
+      '<th style="padding:6px 8px;font:bold 11px Arial,sans-serif;color:#5b6472;text-align:left">Item</th>' +
+      '<th style="padding:6px 8px;font:bold 11px Arial,sans-serif;color:#5b6472;text-align:left">Qty</th>' +
+      '<th style="padding:6px 8px;font:bold 11px Arial,sans-serif;color:#5b6472;text-align:right">Amount</th></tr>' +
+      itemRows + '</table>' : '') +
+    '<p style="margin:18px 0 0;font:12px Arial,sans-serif;color:#7a828e">Sent automatically by the quotation form at ' +
+    escHtml(page || 'standardpetro.in/quotation') + '.</p>' +
+    '</div></div></div>';
+
+  const text = [
+    heading,
+    '',
+    'CLIENT DETAILS',
+    'Petrol pump: ' + pump,
+    'Mobile number: +91 ' + mobile,
+    'Email ID: ' + email,
+    clean(body.address, 400) ? 'Address: ' + clean(body.address, 400) : '',
+    clean(body.sapCode, 60) ? 'SAP code: ' + clean(body.sapCode, 60) : '',
+    '',
+    'ESTIMATE',
+    'Oil company: ' + company,
+    'Canopy size: ' + (width && length ? width + ' x ' + length + ' m = ' + area + ' sqm' : area + ' sqm'),
+    columns ? 'Columns: ' + columns : '',
+    body.subtotal != null ? 'Subtotal: ' + money(body.subtotal) : '',
+    body.gstAmount != null ? 'GST: ' + money(body.gstAmount) : '',
+    grand != null ? 'Grand total: ' + money(grand) : '',
+    serial ? 'Quotation no.: ' + serial : '',
+    'Received: ' + when,
+    '',
+    'Reply to this mail to answer the client.'
+  ].filter(Boolean).join('\n');
+
+  if (body.preview) return json({ success: true, preview: true, subject, html, text });
+
+  try {
+    const token = await gmailToken(base44);
+    const from = await senderAddress(token);
+    const fromHeader = from ? '"Standard Petro Website" <' + from + '>' : 'Standard Petro Website';
+    const mime = [
+      'From: ' + fromHeader,
+      'To: ' + TO,
+      'Reply-To: ' + pump.replace(/"/g, '') + ' <' + email + '>',
+      'Subject: ' + subject.replace(/[\r\n]+/g, ' '),
+      'MIME-Version: 1.0',
+      'Content-Type: multipart/alternative; boundary="sp-boundary"',
+      '',
+      '--sp-boundary',
+      'Content-Type: text/plain; charset=UTF-8',
+      'Content-Transfer-Encoding: 8bit',
+      '',
+      text,
+      '',
+      '--sp-boundary',
+      'Content-Type: text/html; charset=UTF-8',
+      'Content-Transfer-Encoding: 8bit',
+      '',
+      html,
+      '',
+      '--sp-boundary--',
+      ''
+    ].join('\r\n');
+
+    const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ raw: b64url(mime) })
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return json({ success: false, message: out?.error?.message || 'Gmail refused the message.', status: res.status }, 502);
+    }
+    return json({ success: true, messageId: out.id || '', to: TO });
+  } catch (e) {
+    return json({ success: false, message: String((e as Error)?.message || e) }, 500);
+  }
+});

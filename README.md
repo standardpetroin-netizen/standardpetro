@@ -119,7 +119,9 @@ temporary inbox. On **Calculate estimate** the details and the estimate lines ar
 the `quoteLead` function at `https://superagent-44c8ecf8.base44.app/functions/quoteLead`,
 which mails them to **standardpetro.in@gmail.com** through the connected Google Workspace
 account, with the client's address as Reply-To so the office can answer the enquiry
-directly. A failed send is retried when the visitor submits. The visitor still gets the
+directly. The mail opens with a **Client details** block (petrol pump, mobile number,
+email ID, site address, SAP code) and then the estimate, so the office has the phone
+number and email of the enquiry right at the top. A failed send is retried when the visitor submits. The visitor still gets the
 download PDF button after submitting, built in the browser as before. The endpoint has a
 honeypot field and re-checks the mobile and email server-side.
 
