@@ -1,0 +1,205 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.72';
+
+const CORS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: CORS });
+
+const RATES_URL = 'https://standardpetro.in/rates.json';
+const SITE = 'https://standardpetro.in';
+
+const COMPANIES = [
+  { id: 'iocl', label: 'Indian Oil (IOCL)', projectTitle: 'Pre-Engineered Canopy With RVI', subject: 'SUPPLY AND INSTALLANTION OF IOCL- PRE-ENGINEERED CANOPY WITH RVI NEW DESIGN "A".', logoUrl: '' },
+  { id: 'hpcl', label: 'HPCL', projectTitle: 'Pre-Engineered Canopy HPCL', subject: 'SUPPLY AND INSTALLANTION OF HPCL- PRE-ENGINEERED CANOPY WTH NEW FACIA (A)', logoUrl: '' },
+  { id: 'bpcl', label: 'BPCL', projectTitle: 'Pre-Engineered Canopy', subject: 'SUPPLY AND INSTALLANTION OF BPCL- PETROL PUMP CANOPY AND RVI FACIA', logoUrl: '' },
+  { id: 'jiobp', label: 'Jio-BP', projectTitle: 'Pre-Engineered Canopy Jio-BP', subject: 'SUPPLY AND INSTALLANTION OF JIO-BP- PRE-ENGINEERED CANOPY WITH RVI FACIA', logoUrl: '' },
+  { id: 'nayara', label: 'Nayara Energy', projectTitle: 'Pre-Engineered Canopy', subject: 'SUPPLY AND INSTALLANTION OF NAYARA ENERGY- PETROL PUMP MORDERNIZATION AND DEVELOPMENT.', logoUrl: '' },
+  { id: 'adani', label: 'Adani', projectTitle: 'Pre-Engineered Canopy', subject: 'SUPPLY AND INSTALLANTION OF ADANI- PRE-ENGINEERED CANOPY', logoUrl: '' },
+];
+const CONTACT = {
+  brand: 'Standard Petro India Pvt. Ltd.', gstin: '23ABHCS3750N1Z1', email: 'info@standardpetro.in',
+  website: 'www.standardpetro.in', phone: '+91-62680-12634', whatsapp: '916268012634',
+  address: '2nd Floor, 4, in front of HDFC Bank, Vishal Nagar, Indore, Madhya Pradesh 452012',
+};
+const RSM = { name: 'Standard Petro Website', mobile: '+91 7389654447' };
+
+// fallback if rates.json cannot be fetched
+const FALLBACK = {
+  gstRate: 0.18, asOn: '2027-01-02', status: 'fallback',
+  packageRates: { default: 6500, byCompany: { jiobp: 7000 } },
+  lineShares: {
+    structure: 0.4207, roofing: 0.1052, ceiling: 0.1202, lights: 0.0613, cable: 0.0203, speakers: 0.0045,
+    fascia: 0.1075, columnCladding: 0.0646, columnSpreader: 0.0631, logo: 0.0175, lubeDisplay: 0.0150,
+  },
+};
+
+let cache: { at: number; data: any } | null = null;
+async function loadRates() {
+  if (cache && Date.now() - cache.at < 15 * 60 * 1000) return cache.data;
+  try {
+    const r = await fetch(RATES_URL + '?t=' + Date.now(), { headers: { 'Cache-Control': 'no-cache' } });
+    if (!r.ok) throw new Error('status ' + r.status);
+    const d = await r.json();
+    if (!d.packageRates || !d.lineShares) throw new Error('rate card has no packageRates');
+    cache = { at: Date.now(), data: d };
+    return d;
+  } catch { return FALLBACK; }
+}
+
+const round = (n: number) => Math.round(n);
+const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
+
+function packageRate(rates: any, companyId: string) {
+  const by = rates.packageRates?.byCompany || {};
+  return Number(by[companyId]) || Number(rates.packageRates?.default) || 6500;
+}
+
+function build(width: number, length: number, companyId: string, rates: any) {
+  const company = COMPANIES.find((c) => c.id === companyId) || COMPANIES[0];
+  const area = round(width * length * 100) / 100;
+  const perimeter = round(2 * (width + length));
+  // 12 x 25 m canopy in the real HPCL quotation has 6 columns (8 to 9 m spans, two rows)
+  const longSide = Math.max(width, length), shortSide = Math.min(width, length);
+  const rows = shortSide > 18 ? 3 : 2;
+  const columnQty = Math.max(4, rows * Math.max(2, Math.floor(longSide / 9) + 1 - (longSide % 9 < 2 ? 1 : 0)));
+  const pkg = packageRate(rates, company.id);
+  const total = area * pkg;
+  const sh = rates.lineShares;
+
+  // quantities follow the real HPCL quotation (300 sqm: 24 lights, 270 rmt cable, 6 columns)
+  const lightsQty = Math.max(4, round(area * 0.08));
+  const cableQty = round(area * 0.9);
+  const speakers = Math.max(2, Math.round(columnQty / 1));
+  const colClad = columnQty;
+  const logos = 2;
+
+  const lines: any[] = [];
+  const add = (description: string, quantity: number, unit: string, share: number, flat = false) => {
+    const amount = total * share;
+    const rate = flat ? round(amount / quantity) : round(amount / quantity);
+    lines.push({ sno: lines.length + 1, description, quantity, unit, rate, amount: rate * quantity, complimentary: false });
+  };
+  add('SUPPLY & INSTALLATION OF PRE FAB. MATERIAL OF CANOPY SUCH - COLUMNS, RAFTER BEAMS, PURLINS, FASCIA TRUSSES, SAG ROD, ETC. DOWN TAKE PIPE, FLASHING, NUT-BOLTS, AND OTHER ACCESSORIES ITEMS, ETC', area, 'SQM', sh.structure);
+  add('ROOFING JSW/ANMS HI RIB, COLOUR COATED, WATER GUTTER, AND ACCESSORIES ITEMS', area, 'SQM', sh.roofing);
+  add('FALSE CEILING-150F, BLANKING SHEET AND ACCESSORIES ITEMS', area, 'SQM', sh.ceiling);
+  add('CROMPTON/HAVELLS CANOPY LIGHTS 80 WATT SQR', lightsQty, 'NOS', sh.lights);
+  add('SUPPLY & INSTALLATION OF COPPER CABLE & 1.5SQMM X 2 CORE CU FLEXIBLE CABLE FOR LIGHT FITTINGS', cableQty, 'RMT', sh.cable);
+  add('SUPPLY & INSTALLATION OF CANOPY SPEAKER FITTINGS AHUJA', speakers, 'NOS', sh.speakers);
+  add('SUPPLY & INSTALLATION OF PRE FAB. MATERIAL OF CANOPY FASCIA - 3MM ACP SHEET AS PER COMPANY MAKE (COLOR CODING AS PER COMPANY BRANDING), NUT-BOLTS, AND OTHER ACCESSORIES ITEMS, ETC. 3 SIDE ONLY', perimeter, 'RMT', sh.fascia);
+  add('SUPPLY & INSTALLATION OF PRE FAB. MATERIAL OF CANOPY COLUMN CLADDING - 3MM ACP SHEET AS PER COMPANY MAKE (COLOR CODING AS PER COMPANY BRANDING), NUT-BOLTS, AND OTHER ACCESSORIES ITEMS, ETC.', colClad, 'NOS', sh.columnCladding);
+  add('SUPPLY & INSTALLATION OF CANOPY COLUMN SPREADER - AS PER ' + company.label.toUpperCase() + ' DWG', colClad, 'NOS', sh.columnSpreader);
+  add(company.label.toUpperCase() + ' LOGO, AND OTHER ACCESSORIES WITH BACKLIT AS PER ' + company.label.toUpperCase(), logos, 'NOS', sh.logo);
+  add('SUPPLY & INSTALLATION OF CANOPY COLUMN LUBE DISPLAY - AS PER ' + company.label.toUpperCase() + ' DWG', colClad, 'NOS', sh.lubeDisplay);
+
+  const subtotal = lines.reduce((s, l) => s + l.amount, 0);
+  const gstRate = Number(rates.gstRate) || 0.18;
+  const gstAmount = round(subtotal * gstRate);
+  const grandTotal = subtotal + gstAmount;
+  const milestones = [
+    { label: 'At the time of order confirmation (advance)', percent: 10, amount: round(grandTotal * 0.10) },
+    { label: 'Before dispatch of structure material', percent: 40, amount: round(grandTotal * 0.40) },
+    { label: 'Before dispatch of roofing and ceiling material', percent: 35, amount: round(grandTotal * 0.35) },
+    { label: 'Before dispatch of fascia RVI material', percent: 15, amount: grandTotal - round(grandTotal * 0.10) - round(grandTotal * 0.40) - round(grandTotal * 0.35) },
+  ];
+  return {
+    width, length, area, perimeter, columnQty, companyId: company.id, companyLabel: company.label,
+    subject: company.subject, lineItems: lines, subtotal, gstRate, gstAmount, grandTotal, milestones,
+    packageRatePerSqm: pkg, rateStatus: rates.status || 'market', ratesAsOn: rates.packageRates?.asOn || rates.effectiveFrom || rates.asOn,
+  };
+}
+
+async function nextSerial(db: any) {
+  const year = new Date().getFullYear();
+  const rows = await db.Quotation.filter({}, '-created_date', 500, 0);
+  const n = (Array.isArray(rows) ? rows : []).filter((r: any) => String(r.serialNumber || '').startsWith('SPI/' + year + '/')).length + 1;
+  return 'SPI/' + year + '/' + String(n).padStart(3, '0');
+}
+function randomToken() {
+  const a = new Uint8Array(20); crypto.getRandomValues(a);
+  return Array.from(a).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function partnerFromToken(db: any, token: string) {
+  if (!token) return null;
+  const rows = await db.Partner.filter({ sessionToken: token }, '-created_date', 1, 0);
+  const p = Array.isArray(rows) ? rows[0] : null;
+  if (!p) return null;
+  if (p.sessionExpires && new Date(p.sessionExpires).getTime() < Date.now()) return null;
+  return p;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  const base44 = createClientFromRequest(req);
+  const db = base44.asServiceRole.entities;
+  let body: Record<string, any> = {};
+  try { body = await req.json(); } catch { body = {}; }
+  const action = String(body.action || '');
+  const rates = await loadRates();
+
+  if (action === 'config') {
+    return json({ success: true, data: { companies: COMPANIES, contact: CONTACT, rsm: RSM, gstRate: Number(rates.gstRate) || 0.18,
+      ratesAsOn: rates.packageRates?.asOn || rates.effectiveFrom || rates.asOn, rateStatus: rates.status || 'market',
+      packageRates: { default: packageRate(rates, 'iocl'), jiobp: packageRate(rates, 'jiobp') } } });
+  }
+
+  if (action === 'calculate' || action === 'create') {
+    const width = num(body.width), length = num(body.length);
+    if (!(width >= 2 && width <= 100) || !(length >= 2 && length <= 100)) {
+      return json({ success: false, message: 'Enter canopy width and length in metres (2 to 100).' }, 400);
+    }
+    const companyId = String(body.companyId || 'iocl');
+    const calc = build(width, length, companyId, rates);
+    if (action === 'calculate') return json({ success: true, data: calc });
+
+    if (!String(body.petrolPumpName || '').trim()) return json({ success: false, message: 'Petrol pump name is required.' }, 400);
+    if (!String(body.mobile || '').trim()) return json({ success: false, message: 'Mobile number is required.' }, 400);
+    const partner = await partnerFromToken(db, String(body.token || ''));
+    const publicToken = randomToken();
+    const serialNumber = await nextSerial(db);
+    const saved = await db.Quotation.create({
+      serialNumber, publicToken, status: 'sent',
+      petrolPumpName: String(body.petrolPumpName).trim(), address: String(body.address || '').trim(),
+      mobile: String(body.mobile).trim(), email: String(body.email || '').trim(), sapCode: String(body.sapCode || '').trim(),
+      rsmName: String(body.rsmName || RSM.name), rsmMobile: String(body.rsmMobile || RSM.mobile),
+      partnerId: partner?.id || '', partnerName: partner?.name || '',
+      companyId: calc.companyId, companyLabel: calc.companyLabel, subject: calc.subject,
+      width: calc.width, length: calc.length, area: calc.area, perimeter: calc.perimeter, columnQty: calc.columnQty,
+      lineItems: calc.lineItems, subtotal: calc.subtotal, gstRate: calc.gstRate, gstAmount: calc.gstAmount,
+      grandTotal: calc.grandTotal, milestones: calc.milestones, ratesAsOn: String(calc.ratesAsOn || ''),
+    });
+    return json({ success: true, data: { ...saved, id: saved.id, _id: saved.id, ...{ ratesAsOn: calc.ratesAsOn } },
+      share: { estimateUrl: SITE + '/estimate/' + publicToken, publicToken } });
+  }
+
+  if (action === 'share') {
+    const partner = await partnerFromToken(db, String(body.token || ''));
+    if (!partner) return json({ success: false, message: 'Not authorized. Please sign in again.' }, 401);
+    const q = await db.Quotation.get(String(body.id || ''));
+    if (!q || q.partnerId !== partner.id) return json({ success: false, message: 'Quotation not found.' }, 404);
+    const url = SITE + '/estimate/' + q.publicToken;
+    const text = encodeURIComponent('Standard Petro quotation ' + q.serialNumber + ' for ' + q.petrolPumpName + ': ' + url);
+    return json({ success: true, data: { estimateUrl: url, whatsappUrl: 'https://wa.me/?text=' + text, publicToken: q.publicToken } });
+  }
+
+  if (action === 'public') {
+    const t = String(body.token || '');
+    if (!t) return json({ success: false, message: 'Estimate not found' }, 404);
+    const rows = await db.Quotation.filter({ publicToken: t }, '-created_date', 1, 0);
+    const q = Array.isArray(rows) ? rows[0] : null;
+    if (!q) return json({ success: false, message: 'Estimate not found' }, 404);
+    const { partnerId, ...safe } = q;
+    return json({ success: true, data: { ...safe, _id: q.id, contact: CONTACT } });
+  }
+
+  if (action === 'list') {
+    const partner = await partnerFromToken(db, String(body.token || ''));
+    if (!partner) return json({ success: false, message: 'Not authorized. Please sign in again.' }, 401);
+    const rows = await db.Quotation.filter({ partnerId: partner.id }, '-created_date', 100, 0);
+    return json({ success: true, data: Array.isArray(rows) ? rows : [] });
+  }
+
+  return json({ success: false, message: 'Unknown action.' }, 400);
+});

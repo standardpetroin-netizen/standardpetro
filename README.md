@@ -49,6 +49,17 @@ now: `estimate/index.html` + `estimate/estimate.js`, using `theme/ms.css` and
 canopy size, line items with subtotal, GST and grand total, payment schedule, RSM contact,
 and Download PDF / WhatsApp / Copy link / New quotation actions.
 
+## Quotation rates (fixed by the owner)
+
+Quotations are priced from `packageRates` in `rates.json`: **Rs 6,500 per sqm for every
+petrol pump and Rs 7,000 per sqm for Jio-BP only**, GST 18% extra. The quotation lists the
+same 11 lines as the real HPCL quotation (structure, roofing, false ceiling, 80 W lights,
+copper cable, speakers, 3 side ACP fascia, column cladding, column spreader, logo, lube
+display). Each line takes a fixed share of the package (`lineShares`, taken from the real
+12 x 25 m HPCL quotation SPI/HP2026/00611388), and quantities follow that quotation
+(lights about 0.08 per sqm, cable about 0.9 rmt per sqm, fascia = perimeter, columns on an
+8 to 9 m span). The monthly workflow only reports the market price and never edits these rates.
+
 ## Partner admin panel
 
 `/admin` (sign in at `/admin/login`) is a static page in the same design, backed by
