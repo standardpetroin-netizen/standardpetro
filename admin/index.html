@@ -18,6 +18,7 @@
     <a class="pt-tab" href="#credits" data-tab="credits">Credits</a>
     <a class="pt-tab" href="#redemptions" data-tab="redemptions">Redemptions</a>
     <a class="pt-tab" href="#leads" data-tab="leads">Leads</a>
+    <a class="pt-tab" href="#live" data-tab="live">Live</a>
   </nav>
   <div class="pt-bar-r">
     <div class="pt-user"><b id="adminName">Admin</b><span>Standard Petro</span></div>
@@ -109,6 +110,59 @@
         <table class="pt-table">
           <thead><tr><th>Date</th><th>Partner</th><th>Mode</th><th>Note</th><th class="r">Amount</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody id="redemptionsBody"><tr><td colspan="7" class="pt-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <section class="pt-card" id="sec-live">
+      <div class="pt-card-h">
+        <h2 class="pt-card-t">Live on the site</h2>
+        <div class="pt-actions"><span class="pt-chip" id="liveStateChip">Checking…</span></div>
+      </div>
+      <p class="pt-hint" style="padding:0 24px 8px">Paste the YouTube live link, fill in the client and project, then <b>Go live now</b>. It runs on <a href="/live" target="_blank">/live</a> full screen, and a LIVE band appears on the home page while it is on. End it when the work stops: the session keeps these client details and appears in the portfolio by itself.</p>
+
+      <div class="pt-live-now" id="liveNow" hidden>
+        <div>
+          <p class="pt-eyebrow" style="margin:0 0 4px">On air now</p>
+          <b id="liveNowTitle">—</b>
+          <p class="pt-hint" id="liveNowMeta" style="margin:4px 0 0"></p>
+        </div>
+        <div class="pt-actions">
+          <a class="ms-btn ms-btn-sec sm" href="/live" target="_blank" rel="noopener">Open /live</a>
+          <button class="ms-btn sm" id="btnEndLive" type="button">End live</button>
+        </div>
+      </div>
+
+      <form class="pt-form" id="liveForm">
+        <div class="pt-grid2">
+          <label class="pt-field">YouTube link <input name="youtubeUrl" required placeholder="https://www.youtube.com/watch?v=…"/></label>
+          <label class="pt-field">Title shown on the site <input name="title" placeholder="Canopy sheeting, BPCL Indore"/></label>
+          <label class="pt-field">Client name <input name="clientName" placeholder="Himanshu Patel"/></label>
+          <label class="pt-field">Client firm <input name="clientCompany" placeholder="Shree Fuels"/></label>
+          <label class="pt-field">Oil company
+            <select name="oilCompany">
+              <option value="">—</option>
+              <option>IOCL</option><option>BPCL</option><option>HPCL</option><option>Nayara</option>
+              <option>JIO-BP</option><option>Adani Total Gas</option><option>GO Gas</option><option>Other</option>
+            </select>
+          </label>
+          <label class="pt-field">City <input name="city" placeholder="Indore"/></label>
+          <label class="pt-field">Project <input name="projectName" placeholder="240 sqm canopy, RVI fascia"/></label>
+          <label class="pt-field">Filmed on <input name="startedAt" type="date"/></label>
+        </div>
+        <label class="pt-field">Note for the portfolio <textarea name="description" rows="2" placeholder="Sheeting and gutter work, second day on site"></textarea></label>
+        <p class="pt-fielderr" id="liveErr" hidden></p>
+        <div class="pt-actions">
+          <button class="ms-btn" type="submit" id="btnGoLive">Go live now</button>
+          <button class="ms-btn ms-btn-sec" type="button" id="btnAddVideo">Save as past video</button>
+        </div>
+      </form>
+
+      <div class="pt-tablewrap">
+        <table class="pt-table">
+          <thead><tr><th>Filmed</th><th>Session</th><th>Client</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="liveBody"><tr><td colspan="5" class="pt-empty">Loading…</td></tr></tbody>
         </table>
       </div>
     </section>

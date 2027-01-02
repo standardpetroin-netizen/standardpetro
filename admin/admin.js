@@ -3,11 +3,13 @@
   'use strict';
 
   var FN = 'https://superagent-2379cc25.base44.app/functions/';
+  /* live on the site: own small backend (functions/liveApi.ts), same admin session */
+  var LIVE_API = 'https://superagent-c0b0a9a4.base44.app/functions/liveApi';
   var token = localStorage.getItem('adminToken');
   if (!token) { window.location.replace('/admin/login'); return; }
 
   var $ = function (id) { return document.getElementById(id); };
-  var state = { partners: [], credits: [], redemptions: [], leads: [] };
+  var state = { partners: [], credits: [], redemptions: [], leads: [], liveSessions: [] };
 
   function money(n) {
     var v = Number(n) || 0;
@@ -266,6 +268,170 @@
     }).then(function () { f.reset(); load(); }).catch(function (err2) { e.textContent = err2.message; e.hidden = false; });
   });
 
+  /* ---------- live on the site ---------- */
+  function toast(msg, isErr) {
+    var el = document.getElementById('ptToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ptToast';
+      el.className = 'pt-toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.toggle('err', !!isErr);
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 3600);
+  }
+
+  function liveCall(action, body) {
+    return fetch(LIVE_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ action: action, token: token }, body || {}))
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.success) {
+        if (d && /sign in|authoriz|expired/i.test(d.message || '')) {
+          localStorage.removeItem('adminToken');
+          window.location.replace('/admin/login');
+        }
+        throw new Error((d && d.message) || 'Live request failed');
+      }
+      return d;
+    });
+  }
+
+  function isoDate(v) {
+    if (!v) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v + 'T09:00:00+05:30';
+    return v;
+  }
+
+  function livePayload() {
+    var f = $('liveForm');
+    return {
+      youtubeUrl: f.youtubeUrl.value.trim(),
+      title: f.title.value.trim(),
+      clientName: f.clientName.value.trim(),
+      clientCompany: f.clientCompany.value.trim(),
+      oilCompany: f.oilCompany.value,
+      city: f.city.value.trim(),
+      projectName: f.projectName.value.trim(),
+      description: f.description.value.trim(),
+      startedAt: isoDate(f.startedAt.value)
+    };
+  }
+
+  function currentLive() {
+    var list = state.liveSessions || [];
+    for (var i = 0; i < list.length; i++) if (list[i].status === 'live') return list[i];
+    return null;
+  }
+
+  function renderLive() {
+    var list = state.liveSessions || [];
+    var live = currentLive();
+    var chip = $('liveStateChip');
+    if (chip) {
+      chip.className = 'pt-chip ' + (live ? 'new' : 'neutral');
+      chip.textContent = live ? 'On air' : 'Off air';
+    }
+    var now = $('liveNow');
+    if (now) {
+      now.hidden = !live;
+      if (live) {
+        $('liveNowTitle').textContent = live.title || 'Live from site';
+        $('liveNowMeta').textContent = [live.clientName, live.oilCompany, live.city].filter(Boolean).join(' \u00b7 ');
+        $('btnEndLive').setAttribute('data-id', live.id);
+      } else {
+        $('btnEndLive').removeAttribute('data-id');
+      }
+    }
+    var tb = $('liveBody');
+    if (!tb) return;
+    tb.innerHTML = '';
+    if (!list.length) { empty(tb, 5, 'No sessions yet. Paste a YouTube link above and go live.'); return; }
+    list.forEach(function (v) {
+      var tr = document.createElement('tr');
+      cell(tr, date(v.endedAt || v.startedAt));
+      cell(tr, v.title || 'Site video');
+      cell(tr, [v.clientName, v.city].filter(Boolean).join(' \u00b7 '));
+      var st = document.createElement('td');
+      var c2 = document.createElement('span');
+      c2.className = 'pt-chip ' + (v.status === 'live' ? 'new' : 'completed');
+      c2.textContent = v.status === 'live' ? 'Live' : 'In portfolio';
+      st.appendChild(c2); tr.appendChild(st);
+      var ac = document.createElement('td');
+      ac.appendChild(btn('Watch', 'ms-btn-sec', function () { window.open(v.youtubeUrl, '_blank', 'noopener'); }));
+      if (v.status === 'live') {
+        ac.appendChild(document.createTextNode(' '));
+        ac.appendChild(btn('End', 'ms-btn', function () { endLive(v.id); }));
+      }
+      ac.appendChild(document.createTextNode(' '));
+      ac.appendChild(btn('Delete', 'ms-btn-sec', function () { removeLive(v); }));
+      tr.appendChild(ac);
+      tb.appendChild(tr);
+    });
+  }
+
+  function loadLive() {
+    return liveCall('adminList').then(function (d) {
+      state.liveSessions = d.data || [];
+      renderLive();
+    }).catch(function (e) {
+      state.liveSessions = [];
+      renderLive();
+      err(e.message || 'Could not load the live sessions.');
+    });
+  }
+
+  function submitLive(mode) {
+    var e = $('liveErr'), f = $('liveForm');
+    e.hidden = true;
+    var data = livePayload();
+    if (!data.youtubeUrl) { e.textContent = 'Paste the YouTube link first.'; e.hidden = false; return; }
+    if (mode === 'start' && !data.title) {
+      data.title = [data.clientName, data.city].filter(Boolean).join(', ') || 'Live from site';
+    }
+    var goBtn = $('btnGoLive'), addBtn = $('btnAddVideo');
+    goBtn.disabled = true; addBtn.disabled = true;
+    liveCall(mode, data).then(function () {
+      f.reset();
+      return loadLive();
+    }).then(function () {
+      toast(mode === 'start' ? 'Live on the site now. /live and the home band are updated.' : 'Saved. It is in the portfolio now.');
+    }).catch(function (err2) {
+      e.textContent = err2.message;
+      e.hidden = false;
+    }).then(function () {
+      goBtn.disabled = false; addBtn.disabled = false;
+    });
+  }
+
+  function endLive(id) {
+    if (!id) return;
+    liveCall('end', { id: id }).then(function () {
+      return loadLive();
+    }).then(function () {
+      toast('Off air. The session is in the portfolio with its client details.');
+    }).catch(function (e) { err(e.message); });
+  }
+
+  function removeLive(v) {
+    if (!window.confirm('Delete "' + (v.title || 'site video') + '"? It disappears from /live and the portfolio.')) return;
+    liveCall('remove', { id: v.id }).then(loadLive).catch(function (e) { err(e.message); });
+  }
+
+  if ($('liveForm')) {
+    $('liveForm').addEventListener('submit', function (ev) { ev.preventDefault(); submitLive('start'); });
+    $('btnAddVideo').addEventListener('click', function () { submitLive('addVideo'); });
+    $('btnEndLive').addEventListener('click', function () {
+      var id = this.getAttribute('data-id');
+      if (id) endLive(id);
+    });
+  }
+
   $('signOut').addEventListener('click', function () {
     localStorage.removeItem('adminToken');
     localStorage.removeItem('adminData');
@@ -278,4 +444,5 @@
   } catch (e) { /* ignore */ }
 
   load();
+  if ($('liveBody')) loadLive();
 })();
