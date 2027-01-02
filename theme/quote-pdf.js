@@ -25,7 +25,11 @@
   };
 
   var PW = 595.28, PH = 841.89, M = 40, CW = PW - M * 2;
-  var BOTTOM = 96; /* keep clear of the footer */
+  /* the letterhead image carries the company header (about 104 pt) and the footer strip (about 92 pt);
+   content stays inside the window between them */
+  var TOP = PH - 124;      /* first baseline below the header band (ends 108 pt from the top) */
+  var BOTTOM = 94;         /* keep clear of the footer strip (starts 84 pt from the bottom) */
+  var LH = (typeof window !== 'undefined' ? window : globalThis).SPQuoteAssets || null;
 
   /* Helvetica / Helvetica-Bold advance widths for chars 32..126 (per 1000 units) */
   var W_REG = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
@@ -119,14 +123,10 @@
   Doc.prototype.page = function (compact, ref) {
     this.cur = [];
     this.pages.push(this.cur);
-    if (compact) {
-      this.text(M, PH - 46, CONTACT.name, true, 9.5, 0.25);
-      this.textRight(PW - M, PH - 46, 'Quotation ' + (ref ? '· ' + ref : ''), false, 9, 0.45);
-      this.rule(M, PH - 54, PW - M, 0.7, 0.75);
-      this.y = PH - 72;
-    } else {
-      this.y = PH - 54;
-    }
+    /* letterhead background: draw the image first so text sits on top */
+    /* same placement as the company's own quotation (slightly inside the page edges) */
+    if (LH && LH.letterhead) this.cur.push('q 590.6 0 0 825.6 2.2 21.92 cm /Im1 Do Q');
+    this.y = TOP - 6;
     return this;
   };
   Doc.prototype.op = function (s) { this.cur.push(s); };
@@ -156,6 +156,29 @@
   };
 
   /* ---------- layout ---------- */
+  var RED = '0.757 0.000 0.000', NAVY = '0.075 0.133 0.235', GOLD = '1.000 0.757 0.000', GREY = '0.85 0.85 0.85';
+  var PROJECT_BY = { iocl: 'Pre-Engineered Canopy With RVI', hpcl: 'Pre-Engineered Canopy HPCL', bpcl: 'Pre-Engineered Canopy BPCL', jiobp: 'Pre-Engineered Canopy Jio-BP', nayara: 'Pre-Engineered Canopy Nayara', adani: 'Pre-Engineered Canopy Adani' };
+
+  Doc.prototype.fill = function (rgb, x, y, w, h) {
+    this.op(rgb + ' rg ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re f 0 g');
+    return this;
+  };
+  Doc.prototype.frame = function (x, y, w, h, lw) {
+    this.op('0 G ' + (lw || 0.6) + ' w ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re S');
+    return this;
+  };
+  Doc.prototype.textW = function (x, y, s, bold, size, rgb) {
+    this.op('BT ' + (bold ? '/F2' : '/F1') + ' ' + size + ' Tf ' + rgb + ' rg ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' Td (' + esc(s) + ') Tj ET 0 g');
+    return this;
+  };
+  Doc.prototype.centerW = function (xc, y, s, bold, size, rgb) {
+    return this.textW(xc - measure(s, bold, size) / 2, y, s, bold, size, rgb);
+  };
+  Doc.prototype.image = function (name, x, y, w, h) {
+    this.op('q ' + w.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm /' + name + ' Do Q');
+    return this;
+  };
+
   function build(data, contactOverride) {
     var C = contactOverride || CONTACT;
     var d = data || {};
@@ -165,214 +188,305 @@
     var gstPct = Math.round((d.gstRate != null ? d.gstRate : 0.18) * 100);
     var grand = d.grandTotal != null ? d.grandTotal : d.total;
     var y;
+    var X0 = 40, X1 = PW - 40, W0 = X1 - X0;
 
     doc.page(false, ref);
     y = doc.y;
 
-    /* header */
-    doc.text(M, y, C.name, true, 15.5);
-    doc.text(M, y - 13, C.address, false, 7.6, 0.35);
-    doc.text(M, y - 23, 'GSTIN ' + C.gstin + '  ·  ' + C.phone + '  ·  ' + C.email + '  ·  ' + C.website, false, 7.6, 0.35);
-    doc.textRight(PW - M, y, 'QUOTATION', true, 19);
-    doc.textRight(PW - M, y - 14, ref ? 'Ref ' + ref : 'Reference on request', false, 8.6, 0.3);
-    doc.textRight(PW - M, y - 24, 'Date ' + dateStr(d.createdAt || d.date), false, 8.6, 0.3);
-    /* the backend reports which rate card priced this quotation */
-    if (d.ratesAsOn) doc.textRight(PW - M, y - 34, 'Rates as on ' + dateStr(d.ratesAsOn), false, 8.0, 0.45);
-    doc.accentBox(M, y - 33, CW, 2.6);
-    y -= 52;
+    /* GSTIN bar and PROJECT banner, as on the company quotation */
+    doc.fill(RED, X0, y - 15, W0, 17);
+    doc.centerW(PW / 2, y - 11, 'GSTIN-NO ' + C.gstin, true, 11.5, '1 1 1');
+    y -= 17;
+    doc.fill(NAVY, X0, y - 24, W0, 26);
+    var project = 'PROJECT: -  ' + (d.projectTitle || PROJECT_BY[d.companyId] || 'Pre-Engineered Canopy');
+    doc.centerW(PW / 2, y - 17, project, true, 14, '1 1 1');
+    y -= 42;
 
-    /* client + project */
+    /* Ref / Date row */
+    doc.text(X0, y - 6, 'Ref :-  ' + (ref || 'on request'), true, 9.4);
+    doc.textRight(X1, y - 6, 'Date ' + dateStr(d.createdAt || d.date), true, 9.4);
+    if (d.ratesAsOn) doc.textRight(X1, y - 18, 'Rates as on ' + dateStr(d.ratesAsOn), false, 7.6, 0.4);
+    doc.centerW(PW / 2, y + 4, (d.companyLabel || '').toUpperCase(), true, 11, '0.075 0.133 0.235');
+    y -= 30;
+
+    /* To block */
     var clientName = d.petrolPumpName || d.clientName || 'Client';
-    doc.text(M, y, 'TO', true, 7.4, 0.45);
-    doc.text(M, y - 13, clientName, true, 11.5);
-    var cy = y - 25;
+    doc.text(X0, y, 'To,', true, 9.6);
+    doc.text(X0 + 40, y - 14, clientName.toUpperCase(), true, 10.6);
+    var cy = y - 28;
     if (d.address) {
-      wrap(d.address, false, 8.8, 300).forEach(function (ln) { doc.text(M, cy, ln, false, 8.8, 0.25); cy -= 11; });
+      doc.text(X0, cy, 'Add', true, 9.6);
+      wrap(d.address, true, 9.6, 300).forEach(function (ln) { doc.text(X0 + 40, cy, ln, true, 9.6); cy -= 12; });
     }
-    var contactBits = [];
-    if (d.mobile) contactBits.push('Mobile ' + d.mobile);
-    if (d.email) contactBits.push(d.email);
-    if (d.sapCode) contactBits.push('SAP ' + d.sapCode);
-    if (contactBits.length) { doc.text(M, cy, contactBits.join('  ·  '), false, 8.4, 0.4); cy -= 11; }
+    doc.text(X0, cy, 'Mob-', true, 9.6);
+    doc.text(X0 + 40, cy, d.mobile || '', true, 9.6);
+    cy -= 14;
+    var rsm = [d.rsmName, d.rsmMobile].filter(Boolean).join('  ');
+    doc.fill('0.85 0.85 0.85', X0, cy - 4, 230, 14);
+    doc.text(X0 + 2, cy, 'RSM', true, 9.4);
+    doc.text(X0 + 40, cy, rsm || 'Standard Petro', true, 9.4);
+    cy -= 22;
 
-    var rx = M + CW;
-    var ry = y;
-    doc.textRight(rx, ry, 'OIL COMPANY', true, 7.4, 0.45);
-    doc.textRight(rx, ry - 13, d.companyLabel || '—', true, 10.5);
-    ry -= 25;
-    var sizeBits = [];
-    if (d.width && d.length) sizeBits.push(d.width + ' × ' + d.length + ' m');
-    if (d.area != null) sizeBits.push(d.area + ' SQM');
-    if (d.columnQty) sizeBits.push(d.columnQty + ' columns');
-    doc.textRight(rx, ry, 'CANOPY', true, 7.4, 0.45);
-    doc.textRight(rx, ry - 12, sizeBits.join('  ·  ') || '—', false, 8.8, 0.25);
-
-    y = Math.min(cy, ry - 12) - 18;
-
+    /* Subject */
     if (d.subject) {
-      var sl = wrap('Subject: ' + d.subject, true, 8.6, CW);
-      sl.forEach(function (ln) { doc.text(M, y, ln, true, 8.6, 0.15); y -= 11; });
-      y -= 8;
+      wrap('Subject: ' + d.subject, true, 8.8, W0).forEach(function (ln) { doc.text(X0, cy, ln, true, 8.8); cy -= 11.5; });
     }
+    cy -= 6;
+    doc.text(X0, cy, 'Dear', true, 9.2); doc.text(X0, cy - 11, 'Sir', true, 9.2);
+    cy -= 30;
+    doc.centerW(PW / 2, cy, 'Thank you for giving us the opportunity to submit a proposal on this Project.', true, 9.2, '0 0 0');
+    cy -= 16;
+    var intro = 'STANDARD PETRO INDIA offers to carry out Pre-Engineered Canopy as detailed below. The canopy will consist of all the components such as primary member mild steel box columns, truss, beam and frames, and secondary members ties, fascia framing, purlins and bracings. Excluding civil works foundation. We look forward to doing business with you.';
+    wrap(intro, false, 8.2, W0 - 20).forEach(function (ln) { doc.centerW(PW / 2, cy, ln, false, 8.2, '0.15 0.15 0.15'); cy -= 10.2; });
+    cy -= 8;
 
-    /* items table */
+    /* scope of supply */
+    doc.fill(GOLD, X0, cy - 3, W0, 13);
+    doc.centerW(PW / 2, cy, 'SCOPE OF SUPPLY', true, 8.6, '0 0 0');
+    cy -= 17;
+    var sx = X0 + 80, sw = 330;
+    function srow(a, b) {
+      doc.frame(sx, cy - 4, sw, 13, 0.5);
+      doc.text(sx + 4, cy, a, true, 8.6);
+      doc.centerW(sx + 200, cy, b, true, 8.6, '0 0 0');
+      cy -= 13;
+    }
+    srow('Quantity :', 'ONE');
+    srow('Application Use :', 'FUEL STATION CANOPY');
+    srow('Size (SQM)', (d.width || '') + '  x  ' + (d.length || '') + '  =  ' + (d.area != null ? d.area : ''));
+    srow('', 'GST @' + gstPct + '% EXTRA');
+    cy -= 4;
+
+    y = cy - 6;
+    /* items table continues on the same page when there is room */
+    if (y - 90 < BOTTOM) { doc.page(true, ref); y = doc.y; }
+    doc.fill(RED, X0, y - 3, W0, 14);
+    doc.text(X0 + 4, y, '2. We are offering Part-I  STRUCTURE FABRICATION AND ROOFING, CEILING AND LIGHTING', true, 8.4);
+    /* white text on the red bar */
+    doc.pages[doc.pages.length - 1].pop();
+    doc.textW(X0 + 4, y, '2. We are offering Part-I  STRUCTURE FABRICATION AND ROOFING, CEILING AND LIGHTING', true, 8.4, '1 1 1');
+    y -= 17;
+
     var COLS = [
-      { k: 'sno', x: M, w: 26, right: false },
-      { k: 'description', x: M + 26, w: 209, right: false },
-      { k: 'qty', x: M + 235, w: 76, right: true },
-      { k: 'rate', x: M + 311, w: 88, right: true },
-      { k: 'amount', x: M + 399, w: 116.28, right: true }
+      { k: 'sno', x: X0, w: 28 },
+      { k: 'description', x: X0 + 28, w: 224 },
+      { k: 'qty', x: X0 + 252, w: 70 },
+      { k: 'rate', x: X0 + 322, w: 86 },
+      { k: 'amount', x: X0 + 408, w: W0 - 408 }
     ];
-
     function tableHead() {
-      doc.box(M, y - 4, CW, 19, 0.92);
-      doc.text(COLS[0].x + 4, y + 2, '#', true, 8, 0.15);
-      doc.text(COLS[1].x + 4, y + 2, 'Description', true, 8, 0.15);
-      doc.textRight(COLS[2].x + COLS[2].w - 4, y + 2, 'Qty', true, 8, 0.15);
-      doc.textRight(COLS[3].x + COLS[3].w - 4, y + 2, 'Rate', true, 8, 0.15);
-      doc.textRight(COLS[4].x + COLS[4].w - 4, y + 2, 'Amount', true, 8, 0.15);
-      y -= 19;
+      doc.fill(NAVY, X0, y - 4, W0, 16);
+      doc.textW(COLS[0].x + 4, y, 'S No', true, 8, '1 1 1');
+      doc.textW(COLS[1].x + 4, y, 'DESCRIPTION', true, 8, '1 1 1');
+      doc.textW(COLS[2].x + 6, y, 'AREA / UNIT', true, 8, '1 1 1');
+      doc.textW(COLS[3].x + 24, y, 'RATE', true, 8, '1 1 1');
+      doc.textW(COLS[4].x + 30, y, 'TOTAL', true, 8, '1 1 1');
+      y -= 16;
     }
-
-    doc.rule(M, y + 2, PW - M, 0.8, 0.55);
-    y -= 3;
     tableHead();
 
     items.forEach(function (it, idx) {
-      var desc = wrap(it.description || '', false, 8.8, COLS[1].w - 8);
-      var rowH = Math.max(17, desc.length * 10.6 + 7);
-      if (y - rowH < BOTTOM) {
-        doc.page(true, ref);
-        y = doc.y;
-        doc.rule(M, y + 2, PW - M, 0.8, 0.55);
-        y -= 3;
-        tableHead();
-      }
-      var base = y - 8;
-      doc.text(COLS[0].x + 4, base, it.sno != null ? it.sno : (idx + 1), false, 8.4, 0.45);
-      desc.forEach(function (ln, i) { doc.text(COLS[1].x + 4, base - i * 10.6, ln, false, 8.8, 0.1); });
+      var desc = wrap(String(it.description || '').toUpperCase(), true, 8, COLS[1].w - 10);
+      var rowH = Math.max(18, desc.length * 9.8 + 8);
+      if (y - rowH < BOTTOM) { doc.page(true, ref); y = doc.y; tableHead(); }
+      var top = y + 3;
+      doc.frame(X0, top - rowH, W0, rowH, 0.5);
+      [COLS[1].x, COLS[2].x, COLS[3].x, COLS[4].x].forEach(function (cx) {
+        doc.op('0 G 0.5 w ' + cx.toFixed(2) + ' ' + (top - rowH).toFixed(2) + ' m ' + cx.toFixed(2) + ' ' + top.toFixed(2) + ' l S');
+      });
+      var base = top - 11;
+      doc.centerW(COLS[0].x + COLS[0].w / 2, base, String(it.sno != null ? it.sno : idx + 1), true, 8.4, '0 0 0');
+      desc.forEach(function (ln, i) { doc.text(COLS[1].x + 5, base - i * 9.8, ln, true, 8, 0.05); });
+      var mid = top - rowH / 2 - 3;
       var qty = it.complimentary ? '1' : it.quantity;
-      doc.textRight(COLS[2].x + COLS[2].w - 4, base, (qty != null ? String(qty) : '') + (it.unit ? ' ' + it.unit : ''), false, 8.6, 0.25);
-      doc.textRight(COLS[3].x + COLS[3].w - 4, base, it.complimentary ? '—' : money(it.rate), false, 8.6, 0.25);
-      doc.textRight(COLS[4].x + COLS[4].w - 4, base, it.complimentary ? 'Complimentary' : money(it.amount), it.complimentary, 8.6, it.complimentary ? 0.4 : 0.1);
+      doc.centerW(COLS[2].x + COLS[2].w / 2, mid, (qty != null ? String(qty) : '') + (it.unit ? ' ' + it.unit : ''), false, 8.6, '0 0 0');
+      doc.textRight(COLS[3].x + COLS[3].w - 6, mid, it.complimentary ? '-' : inr(it.rate), false, 8.8, 0);
+      doc.textRight(COLS[4].x + COLS[4].w - 6, mid, it.complimentary ? 'Complimentary' : inr(it.amount), false, 8.8, 0);
       y -= rowH;
-      doc.rule(M, y + 5, PW - M, 0.4, 0.88);
     });
 
-    /* totals */
-    if (y - 110 < BOTTOM) { doc.page(true, ref); y = doc.y; }
-    y -= 6;
-    var labelR = M + 400, valR = PW - M - 4;
-    function totalRow(label, val, bold, size) {
-      doc.textRight(labelR, y, label, bold, size || 9, bold ? 0.1 : 0.35);
-      doc.textRight(valR, y, val, bold, size || 9, bold ? 0.1 : 0.2);
-      y -= (size || 9) + 7;
-    }
-    if (d.subtotal != null) totalRow('Subtotal', money(d.subtotal));
-    if (d.gstAmount != null) totalRow('GST @ ' + gstPct + '%', money(d.gstAmount));
-    doc.rule(labelR - 30, y + 6, valR, 0.7, 0.55);
-    y -= 2;
-    doc.box(labelR - 34, y - 8, valR - labelR + 34, 22, 0.93);
-    totalRow('Grand total', money(grand), true, 11);
+    /* totals as navy and red bars like the company quotation */
+    if (y - 90 < BOTTOM) { doc.page(true, ref); y = doc.y; }
     y -= 4;
-
-    if (grand != null) {
-      wrap(moneyWords(grand), false, 8, CW - 60).forEach(function (ln, i) {
-        doc.text(M, y - i * 10, i === 0 ? 'Amount in words: ' + ln : ln, i === 0, 8, 0.3);
-        y -= i === 0 ? 0 : 0;
-      });
-      y -= Math.max(12, wrap(moneyWords(grand), false, 8, CW - 60).length * 10);
+    var tx = X0 + 252, tw = W0 - 252;
+    function bar(label, pct, val, rgb) {
+      doc.fill(rgb, tx, y - 4, tw, 16);
+      doc.centerW(tx + 70, y, label, true, 8.8, '1 1 1');
+      if (pct) doc.centerW(tx + 156, y, pct, true, 8.8, '1 1 1');
+      doc.textW(X1 - measure(val, true, 9) - 6, y, val, true, 9, '1 1 1');
+      y -= 16;
     }
+    if (d.subtotal != null) bar('TOTAL', '', inr(d.subtotal), NAVY);
+    if (d.gstAmount != null) bar('GST', gstPct + '%', inr(d.gstAmount), RED);
+    bar('TOTAL', '', inr(grand), NAVY);
+    y -= 6;
+    if (grand != null) {
+      var wl = wrap('Amount in words: ' + moneyWords(grand), false, 8, W0);
+      wl.forEach(function (ln) { doc.text(X0, y, ln, false, 8, 0.25); y -= 10; });
+    }
+    y -= 8;
 
-    /* payment schedule */
+    /* terms and conditions, as in the company quotation */
+    var TERMS = [
+      'Accommodation facility of labour arranged and paid by the pump owner.',
+      'Transportation charges shall be borne by the pump owner and will be charged extra.',
+      'Total time schedule to carry out work at our site will be 4-6 weeks on site work.',
+      'SPI will not be responsible in delivering material on time in case of unavoidable circumstances such as workers strikes, electric supply, natural hazards and such. No claim of any kind will be accepted by the dealer for complimentary work. Complimentary work will be done on the basis of profit accruing to the company or remaining material.',
+      'Rates may vary conditionally if the prices fluctuate after generating quotation.',
+      'In case of any dispute, the judicial area will be Indore, MP.',
+      'Party arranges all amenities required for canopy making, e.g. electricity, steel ladder, bamboo ladder and hydra for structure erection.',
+      'Kindly follow the payment condition, for saving the time of project.',
+      'Standard Petro will not be responsible for any damage caused by storm or rain during the project.',
+      'After dump, material responsibility of the dealer.',
+      'Complimentary works are offered on this particular quotation price only. If there is any change from the very first given quotation, complimentary work is chargeable at actual market value.',
+      'Dismantling charges have not been included in this quotation and shall be charged separately based on the actual site requirements.',
+      'If the pump owner does not make the payment on time and the labour has to sit empty because of that, the damage caused will be compensated by the pump owner. If all payments are not made by the dealer on time, he will not be entitled to complimentary work.'
+    ];
+    if (y - 40 < BOTTOM) { doc.page(true, ref); y = doc.y; }
+    doc.fill(RED, X0, y - 3, W0, 14);
+    doc.textW(X0 + 4, y, 'TERMS & CONDITIONS', true, 8.6, '1 1 1');
+    y -= 17;
+    TERMS.forEach(function (t, i) {
+      var lines = wrap(t, false, 8, W0 - 22);
+      if (y - lines.length * 9.6 < BOTTOM) { doc.page(true, ref); y = doc.y; }
+      doc.text(X0 + 6, y, String(i + 1), true, 8.2);
+      lines.forEach(function (ln) { doc.text(X0 + 20, y, ln, false, 8, 0.1); y -= 9.6; });
+      y -= 2.2;
+    });
+    y -= 6;
+
+    /* payment terms */
     var ms = Array.isArray(d.milestones) ? d.milestones : [];
     if (ms.length) {
-      if (y - (24 + ms.length * 13) < BOTTOM) { doc.page(true, ref); y = doc.y; }
-      y -= 6;
-      doc.text(M, y, 'Payment schedule', true, 9);
-      y -= 14;
-      ms.forEach(function (m) {
-        doc.text(M + 2, y, m.label || '', false, 8.8, 0.2);
-        doc.textRight(valR, y, (m.pct != null ? m.pct + '%' : '') + (m.amount != null ? '  ·  ' + money(m.amount) : ''), false, 8.8, 0.2);
-        y -= 13;
+      if (y - (30 + ms.length * 15) < BOTTOM) { doc.page(true, ref); y = doc.y; }
+      doc.fill(RED, X0, y - 3, W0, 14);
+      doc.textW(X0 + 4, y, '3.5 PAYMENT TERMS', true, 8.6, '1 1 1');
+      y -= 18;
+      doc.text(X0 + 4, y, 'We expect you to make payment as under', false, 8.4, 0.15);
+      y -= 12;
+      ms.forEach(function (m, i) {
+        doc.frame(X0, y - 4, W0, 15, 0.5);
+        doc.op('0 G 0.5 w ' + (X0 + 28) + ' ' + (y - 4) + ' m ' + (X0 + 28) + ' ' + (y + 11) + ' l S');
+        doc.op('0 G 0.5 w ' + (X0 + 370) + ' ' + (y - 4) + ' m ' + (X0 + 370) + ' ' + (y + 11) + ' l S');
+        doc.centerW(X0 + 14, y, String(i + 1), false, 8.6, '0 0 0');
+        doc.text(X0 + 34, y, m.label || '', false, 8.6, 0.05);
+        doc.textRight(X1 - 6, y, inr(m.amount), false, 8.8, 0);
+        y -= 15;
       });
+      doc.frame(X0, y - 4, W0, 15, 0.5);
+      doc.text(X0 + 34, y, 'Total Project Amount Including GST', true, 9);
+      doc.textRight(X1 - 6, y, inr(grand), true, 9.2, 0);
+      y -= 24;
     }
 
-    /* notes + RSM */
-    if (y - 60 < BOTTOM) { doc.page(true, ref); y = doc.y; }
-    y -= 10;
-    doc.rule(M, y + 6, PW - M, 0.5, 0.85);
-    y -= 6;
-    var notes = [
-      'This estimate is indicative. Final terms per the signed agreement with ' + C.name.replace(/\.$/, '') + '.',
-      'Prices are based on the canopy size shown; any change in scope or site conditions may revise the amount.',
-      'GST @ ' + gstPct + '% is included as shown above.'
-    ];
-    notes.forEach(function (n) {
-      wrap(n, false, 7.8, CW).forEach(function (ln) { doc.text(M, y, ln, false, 7.8, 0.4); y -= 9.6; });
-    });
-    y -= 6;
-    var rsm = [d.rsmName, d.rsmMobile].filter(Boolean).join('  ·  ');
-    if (rsm) doc.text(M, y, 'Your RSM: ' + rsm, true, 8.6, 0.2);
-
-    /* signatory block */
-    if (y - 60 > BOTTOM) {
-      var sy = y - 34;
-      doc.textRight(PW - M, sy, 'For ' + C.name.replace(/\.$/, ''), true, 8.8, 0.15);
-      doc.rule(PW - M - 130, sy - 30, PW - M, 0.6, 0.7);
-      doc.textRight(PW - M, sy - 40, 'Authorised Signatory', false, 8.2, 0.4);
+    /* bank details with stamp */
+    var BANK_H = 150;
+    if (y - BANK_H < BOTTOM) { doc.page(true, ref); y = doc.y; }
+    doc.fill(GOLD, X0, y - 3, W0, 14);
+    doc.centerW(PW / 2, y, '4. BANK DETAIL:', true, 9, '0 0 0');
+    y -= 20;
+    if (LH && LH.icici) {
+      var iw = 90, ih = iw * LH.icici.h / LH.icici.w;
+      doc.image('Im3', PW / 2 - iw / 2, y - ih + 4, iw, ih);
+      y -= ih + 8;
     }
-
-    /* footers */
-    var pages = doc.pages;
-    pages.forEach(function (stream, i) {
-      stream.push('0.6 G 0.5 w ' + M + ' 56 m ' + (PW - M) + ' 56 l S 0 G');
-      stream.push('BT /F1 7.4 Tf 0.45 g ' + M + ' 44 Td (' + esc(C.name + '  ·  GSTIN ' + C.gstin + '  ·  ' + C.website) + ') Tj ET');
-      var pn = 'Page ' + (i + 1) + ' of ' + pages.length;
-      stream.push('BT /F1 7.4 Tf 0.45 g ' + (PW - M - measure(pn, false, 7.4)).toFixed(2) + ' 44 Td (' + esc(pn) + ') Tj ET');
+    var BK = [['NAME OF ACCOUNT HOLDER', 'STANDARD PETRO INDIA PVT.LTD'], ['ICICI BANK BRANCH', 'C21 BUSINESSPARK INDORE 452001'], ['ACCOUNT NUMBER', '725005000232'], ['IFSC CODE', 'ICIC0007250']];
+    BK.forEach(function (r) {
+      doc.frame(X0, y - 4, W0, 15, 0.5);
+      doc.op('0 G 0.5 w ' + (X0 + 190) + ' ' + (y - 4) + ' m ' + (X0 + 190) + ' ' + (y + 11) + ' l S');
+      doc.text(X0 + 4, y, r[0], true, 8.8);
+      doc.text(X0 + 196, y, r[1], true, 8.8);
+      y -= 15;
     });
+    y -= 16;
+    doc.centerW(PW / 2 + 40, y, 'Yours Faithfully', true, 9.2, '0 0 0');
+    y -= 6;
+    if (LH && LH.stamp) {
+      var sw2 = 62, sh2 = sw2 * LH.stamp.h / LH.stamp.w;
+      doc.image('Im2', PW / 2 + 40 - sw2 / 2, y - sh2, sw2, sh2);
+      y -= sh2 + 12;
+    } else { y -= 40; }
+    doc.centerW(PW / 2 + 40, y, 'For- STANDARD PETRO INDIA PVT.LTD.', true, 9.2, '0 0 0');
 
     return assemble(doc.pages);
   }
 
   /* ---------- file assembly ---------- */
+  function b64bytes(b64) {
+    var bin = (typeof atob === 'function') ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function strBytes(str) {
+    var out = new Uint8Array(str.length);
+    for (var i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
+    return out;
+  }
+
   function assemble(pages) {
-    var objs = [];
     var n = pages.length;
-    var firstPageObj = 5;
+    /* objects: 1 catalog, 2 pages, 3 F1, 4 F2, 5 Im1, 6 Im2, 7 Im3, then page+content pairs */
+    var imgs = [];
+    var resX = '';
+    if (LH && LH.letterhead) { imgs.push({ id: 5, name: 'Im1', a: LH.letterhead }); }
+    if (LH && LH.stamp) { imgs.push({ id: 6, name: 'Im2', a: LH.stamp }); }
+    if (LH && LH.icici) { imgs.push({ id: 7, name: 'Im3', a: LH.icici }); }
+    imgs.forEach(function (im) { resX += '/' + im.name + ' ' + im.id + ' 0 R '; });
+
+    var firstPageObj = 8;
     var kids = [];
     for (var i = 0; i < n; i++) kids.push((firstPageObj + i * 2) + ' 0 R');
 
-    objs.push('<< /Type /Catalog /Pages 2 0 R >>');
-    objs.push('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
-    objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
-    objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    var chunks = [];
+    var offsets = {};
+    var pos = 0;
+    function push(u8) { chunks.push(u8); pos += u8.length; }
+    function pushStr(str) { push(strBytes(str)); }
+    function obj(id, bodyStr, streamU8) {
+      offsets[id] = pos;
+      pushStr(id + ' 0 obj\n' + bodyStr);
+      if (streamU8) { pushStr('\nstream\n'); push(streamU8); pushStr('\nendstream'); }
+      pushStr('\nendobj\n');
+    }
 
-    pages.forEach(function (stream) {
+    pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
+    obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    /* keep object ids 5 to 7 even when an image is missing, so page objects never shift */
+    [5, 6, 7].forEach(function (id) {
+      var im = null;
+      imgs.forEach(function (x) { if (x.id === id) im = x; });
+      if (im) {
+        var bytes = b64bytes(im.a.b64);
+        obj(id, '<< /Type /XObject /Subtype /Image /Width ' + im.a.w + ' /Height ' + im.a.h +
+          ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>', bytes);
+      } else {
+        obj(id, '<< /Length 0 >>', new Uint8Array(0));
+      }
+    });
+
+    pages.forEach(function (stream, i) {
       var content = stream.join('\n');
-      var pageObj = firstPageObj + objs.length - 4; /* not used; ids assigned below */
-      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] ' +
-        '/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (pageObj + 1) + ' 0 R >>');
-      objs.push('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
-      void pageObj;
+      var pageId = firstPageObj + i * 2, contentId = pageId + 1;
+      obj(pageId, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] ' +
+        '/Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ' + resX + '>> >> /Contents ' + contentId + ' 0 R >>');
+      var cu = strBytes(content);
+      obj(contentId, '<< /Length ' + cu.length + ' >>', cu);
     });
 
-    var out = '%PDF-1.4\n';
-    var offsets = [];
-    objs.forEach(function (body, idx) {
-      offsets.push(out.length);
-      out += (idx + 1) + ' 0 obj\n' + body + '\nendobj\n';
-    });
-    var xref = out.length;
-    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
-    offsets.forEach(function (o) {
-      out += ('0000000000' + o).slice(-10) + ' 00000 n \n';
-    });
-    out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    var total = firstPageObj + n * 2;
+    var xrefPos = pos;
+    var x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (var id = 1; id < total; id++) x += ('0000000000' + offsets[id]).slice(-10) + ' 00000 n \n';
+    x += 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n';
+    pushStr(x);
 
-    var bytes = new Uint8Array(out.length);
-    for (var i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 0xff;
-    return { bytes: bytes, pages: n };
+    var all = new Uint8Array(pos), off = 0;
+    chunks.forEach(function (c) { all.set(c, off); off += c.length; });
+    return { bytes: all, pages: n };
   }
 
   function filename(d) {
