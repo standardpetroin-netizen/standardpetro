@@ -104,9 +104,24 @@ Base44 app `superagent-2379cc25.base44.app`, functions:
 | `quoteApi` | `config`, `calculate`, `create`, `share`, `public`, `list` |
 | `adminApi` | `login`, `partners`, `approvePartner`, `updatePartner`, `credit`, `redemptions`, `decideRedemption`, `leads`, `assignLead` |
 
+| `quoteLead` | mails every quotation enquiry to standardpetro.in@gmail.com (see below) |
+
 `quoteApi` prices every quotation from `rates.json` (see `docs/rate-card.md`) and returns
 `ratesAsOn`, which the PDF prints. Entities: Partner, CreditEntry, Redemption, PartnerLead,
 Quotation, Notification, AdminUser.
+
+## Enquiry mail to the office
+
+The public quotation form (`/quotation`) validates the site details before it calculates:
+the mobile number must be 10 digits starting 6 to 9 (`+91`/`0` prefixes are stripped), and
+the email must be a real-looking address, not a mistyped domain (`gmail.con`) or a
+temporary inbox. On **Calculate estimate** the details and the estimate lines are posted to
+the `quoteLead` function at `https://superagent-44c8ecf8.base44.app/functions/quoteLead`,
+which mails them to **standardpetro.in@gmail.com** through the connected Google Workspace
+account, with the client's address as Reply-To so the office can answer the enquiry
+directly. A failed send is retried when the visitor submits. The visitor still gets the
+download PDF button after submitting, built in the browser as before. The endpoint has a
+honeypot field and re-checks the mobile and email server-side.
 
 ## The app is still here
 
