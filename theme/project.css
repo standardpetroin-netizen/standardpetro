@@ -1,0 +1,68 @@
+/* Standard Petro — client project page (/project/<token>)
+   Material details are deep and only rendered for verified emails. */
+
+.pj-head{background:#f7f8fa}
+.pj-head .ms-h1{font-size:clamp(28px,3.4vw,42px);margin-bottom:10px}
+.pj-facts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pj-fact{border:1px solid var(--line);background:#fff;border-radius:2px;padding:10px 14px;min-width:150px}
+.pj-fact b{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.pj-fact span{font-size:14px;color:var(--ink);font-weight:600}
+
+/* progress */
+.pj-bar{display:flex;align-items:center;gap:14px;margin:0 0 26px;flex-wrap:wrap}
+.pj-bar-t{font-size:13px;font-weight:600;color:var(--ink)}
+.pj-bar-track{flex:1;min-width:200px;height:8px;background:#e6e6e6;border-radius:99px;overflow:hidden}
+.pj-bar-fill{height:100%;background:var(--blue);border-radius:99px}
+.pj-chip{display:inline-block;padding:3px 9px;font-size:12px;font-weight:600;border:1px solid #b3d3ea;background:#eef6fc;color:#0f548c;border-radius:2px}
+
+/* lock */
+.pj-lock{border:1px solid #ffd6d2;background:#fff7f6;border-radius:2px;padding:28px}
+.pj-lock-in{max-width:760px}
+.pj-form{margin:18px 0 10px}
+.pj-lbl{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.pj-row{display:flex;gap:10px;flex-wrap:wrap}
+.pj-row input{flex:1;min-width:240px;padding:11px 12px;font:inherit;font-size:15px;border:1px solid #b3b3b3;border-radius:2px;background:#fff}
+.pj-row input:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+.pj-msg{margin:10px 0 0;font-size:13.5px;font-weight:600;color:#7a5a00}
+.pj-msg-err{color:#a4262c;font-weight:600}
+
+/* section header */
+.pj-sec-h{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+.pj-sec-h .ms-h2{margin:0}
+.pj-sec-a{margin-left:auto;display:flex;align-items:center;gap:14px}
+
+/* totals */
+.pj-totals{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.pj-total{border:1px solid var(--line);border-radius:2px;padding:10px 14px;background:#fafafa}
+.pj-total b{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.pj-total span{font-size:15px;font-weight:600;color:var(--ink)}
+
+/* deep material table */
+.pj-tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:2px}
+.pj-table{width:100%;border-collapse:collapse;font-size:13px;min-width:1200px}
+.pj-table th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  background:#fafafa;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pj-table td{padding:11px 12px;border-bottom:1px solid #f0f0f0;color:var(--ink-2);vertical-align:top}
+.pj-table tbody tr:last-child td{border-bottom:0}
+.pj-table tbody tr:hover{background:#fcfcfc}
+.pj-table .r{text-align:right;white-space:nowrap}
+.pj-table .n{color:var(--muted)}
+.pj-st{display:inline-block;padding:2px 8px;border-radius:2px;font-size:11px;font-weight:700;border:1px solid var(--line);background:#f7f7f7;color:var(--ink-2);white-space:nowrap}
+.pj-st.ok{background:#eef8f0;border-color:#b7e0c1;color:#1d6b34}
+.pj-st.wait{background:#fdf6e3;border-color:#ecd9a6;color:#7a5a00}
+
+/* crew: names only */
+.pj-crew{list-style:none;display:flex;gap:10px;flex-wrap:wrap;padding:0;margin:0}
+.pj-crew li{border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--ink);background:#fff}
+
+/* print: only the material sheet and the crew */
+@media print{
+  .ms-head,.ms-foot,.pj-lock,.pj-sec-a,.ms-skip,.pj-head .ms-eyebrow{display:none !important}
+  .ms-sec{border:0;padding:0 0 12px}
+  .ms-wrap{padding:0}
+  .pj-tablewrap{overflow:visible;border:0}
+  .pj-table{min-width:0;font-size:10px}
+  .pj-table th,.pj-table td{padding:4px 5px}
+  .pj-crew li{border:0;padding:2px 0;border-radius:0}
+  a{color:inherit;text-decoration:none}
+}

@@ -25,6 +25,7 @@ every page: `theme/ms.css`. No webfont requests, no gradients, no photo hero.
 | `/our-team` | `our-team/index.html` |
 | `/contact` | `contact/index.html` (form posts to the `siteLead` function) |
 | `/live` | `live/index.html` (live site feed + past sessions) |
+| `/project/<token>` | `project/index.html` (client project page, material + worker details for verified emails) |
 
 ## Channel Partner portal (static, new design)
 
@@ -101,6 +102,44 @@ Behaviour worth knowing:
   the title empty.
 - **Nothing is stored twice.** The archive reads the same records the admin panel writes;
   deleting a session removes it from `/live` and the portfolio.
+
+## Client projects: material details and the crew
+
+Each site gets one project record. The admin fills the deep material list, the worker
+names and the emails allowed to see them. The client opens a private link, enters their
+email, and sees the material sheet and the crew only if that email is verified. Anyone
+else sees the project summary and a lock. Worker details are the name only, nothing else.
+
+| Where | What it does |
+| --- | --- |
+| `/admin` -> **Projects** tab | create a project, copy its client link, edit the project details, add/edit/delete material lines, add/remove worker names, add an email and verify or revoke it |
+| `/project/<token>` | project summary and progress for everyone; material sheet (17 columns, totals, delivered vs ordered) and the crew names only after the email is verified; Print / save PDF button |
+
+Material line fields: category, material, brand, specification, size, quantity, unit,
+rate, amount (qty x rate), supplier, bill / invoice number, order date, delivery date,
+delivered quantity, stored at, status (Ordered, In transit, Delivered, Installed,
+Pending) and a remark.
+
+Backend (same Base44 app as the live feed):
+
+| Function | Used for |
+| --- | --- |
+| `projectApi` (`https://superagent-c0b0a9a4.base44.app/functions/projectApi`) | `view` (no token: `{ token, email }` -> summary always, materials + workers only when verified), `adminList`, `create`, `update`, `remove`, `addMaterial`, `updateMaterial`, `removeMaterial`, `addWorker`, `removeWorker`, `addEmail`, `setEmailVerified`, `removeEmail` |
+
+Entity `SiteProject`: `token`, `title`, `clientName`, `clientFirm`, `oilCompany`, `city`,
+`siteAddress`, `status`, `startDate`, `targetDate`, `progress`, `notes`, `materials[]`,
+`workers[]` (name only), `accessEmails[]` (`email`, `verified`, `note`, `verifiedOn`).
+
+Rules worth knowing:
+
+- **The gate is on the server.** `view` strips `materials` and `workers` from the response
+  unless the email matches a `verified: true` entry for that project, so nothing leaks in
+  the page source. Matching is case-insensitive.
+- **One sign in still.** Admin actions are checked against the partner app's `adminApi`
+  token, the same session `/admin/login` already gives.
+- **The link is private.** `/project/<token>` is `noindex` and disallowed in `robots.txt`;
+  the page also remembers the visitor's email in local storage so they do not retype it.
+- **Printing.** The Print / save PDF button prints the material sheet and the crew only.
 
 ## Quotation PDF (generated in the browser)
 

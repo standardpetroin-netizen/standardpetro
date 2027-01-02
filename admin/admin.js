@@ -232,7 +232,7 @@
     var f = ev.target, e = $('addPartnerErr');
     e.hidden = true;
     var data = {
-      name: f.name.value.trim(),
+      name: (f.elements.namedItem('name') || {}).value ? f.elements.namedItem('name').value.trim() : '',
       phone: f.phone.value.replace(/\D/g, '').slice(-10),
       email: f.email.value.trim(),
       password: f.password.value,
@@ -310,16 +310,17 @@
 
   function livePayload() {
     var f = $('liveForm');
+    var val = function (k) { var el = f.elements.namedItem(k); return el ? String(el.value || '').trim() : ''; };
     return {
-      youtubeUrl: f.youtubeUrl.value.trim(),
-      title: f.title.value.trim(),
-      clientName: f.clientName.value.trim(),
-      clientCompany: f.clientCompany.value.trim(),
-      oilCompany: f.oilCompany.value,
-      city: f.city.value.trim(),
-      projectName: f.projectName.value.trim(),
-      description: f.description.value.trim(),
-      startedAt: isoDate(f.startedAt.value)
+      youtubeUrl: val('youtubeUrl'),
+      title: val('title'),
+      clientName: val('clientName'),
+      clientCompany: val('clientCompany'),
+      oilCompany: val('oilCompany'),
+      city: val('city'),
+      projectName: val('projectName'),
+      description: val('description'),
+      startedAt: isoDate(val('startedAt'))
     };
   }
 
