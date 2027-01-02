@@ -206,15 +206,16 @@
     doc.text(X0, y - 6, 'Ref :-  ' + (ref || 'on request'), true, 9.4);
     doc.textRight(X1, y - 6, 'Date ' + dateStr(d.date || d.createdAt), true, 9.4);
     if (d.ratesAsOn) doc.textRight(X1, y - 18, 'Rates as on ' + dateStr(d.ratesAsOn), false, 7.6, 0.4);
-    doc.centerW(PW / 2, y + 4, (d.companyLabel || '').toUpperCase(), true, 11, '0.075 0.133 0.235');
-    y -= 30;
-
-    /* logo of the company the client selected, top right of the client block */
+    /* oil company logo centred under the PROJECT banner, in place of the company name */
     var lg = (LH && LH.logos) ? LH.logos[d.companyId] : null;
     if (lg) {
-      var lw2 = Math.min(132, 30 * lg.w / lg.h), lh2 = lw2 * lg.h / lg.w;
-      doc.image('Im4', X1 - lw2, y - lh2 + 10, lw2, lh2);
+      var lh2 = 34, lw2 = lh2 * lg.w / lg.h;
+      if (lw2 > 120) { lw2 = 120; lh2 = lw2 * lg.h / lg.w; }
+      doc.image('Im4', PW / 2 - lw2 / 2, y + 13 - lh2, lw2, lh2);
+    } else {
+      doc.centerW(PW / 2, y + 4, (d.companyLabel || '').toUpperCase(), true, 11, '0.075 0.133 0.235');
     }
+    y -= 36;
 
     /* To block */
     var clientName = d.petrolPumpName || d.clientName || 'Client';

@@ -80,7 +80,9 @@ step (`/partner/quotation/new`), the public form (`/quotation`, after submitting
 client estimate page (`/estimate/<token>`) all call `SPQuotePDF.download(data)`.
 
 The document carries the company block (name, GSTIN, Indore address, phone, email,
-website), the client and oil-company details, canopy size, the line-item table with rate
+website), the oil company's logo centred under the PROJECT banner (the HPCL, IOCL, BPCL,
+Jio-BP, Nayara or Adani mark from `theme/quote-assets.js`, falling back to the company
+name as text when no mark is stored), the client and oil-company details, canopy size, the line-item table with rate
 and amount, subtotal / GST / grand total, the amount in words, the payment schedule, the
 RSM contact and an authorised-signatory block, with page numbers on multi-page quotes.
 
