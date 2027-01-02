@@ -24,6 +24,9 @@ a:hover{text-decoration:underline}
 .ms-head-in{display:flex;align-items:center;gap:28px;height:64px}
 .ms-logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.01em}
 .ms-logo img{width:auto;height:36px;object-fit:contain;flex:0 0 auto}
+.ms-logo-lk{display:flex;flex-direction:column;justify-content:center;line-height:1.05;white-space:nowrap}
+.ms-logo-lk b{font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.ms-logo-lk i{font-style:normal;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-top:2px}
 .ms-logo span{white-space:nowrap}
 .ms-logo:hover{text-decoration:none}
 .ms-nav{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow:hidden}
