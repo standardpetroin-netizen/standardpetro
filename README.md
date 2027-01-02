@@ -153,3 +153,7 @@ Admin panel `/admin` has two new sections:
 - **Verified clients** — visitor emails from the site's "View client & material details" form arrive here as pending. Only emails verified in this section can see client, material and worker details; the check is done on the server and public responses never include those fields.
 
 Backend: Base44 app `superagent-d754d803.base44.app`, function `showcaseApi`, entities `ShowcaseVideo` and `VerifiedClient`. Admin actions are authorised with the existing admin panel token. Front-end: `theme/showcase.js`, `theme/showcase.css`, `live/index.html`, `admin/showcase-admin.js`.
+
+### Material in transit (load → unload)
+
+Each video's details can also carry transit rows: material, loaded from (pickup), destination (unload), vehicle no., transporter / driver, dispatch date, expected arrival, status and route / other info, plus a transit notes field for anything else. Admin: Project videos → Details → "Material in transit". On the site these rows appear in the same verified-email-only details modal under "Material in transit (load → unload)".

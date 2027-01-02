@@ -421,6 +421,31 @@
     if (d.materialNotes) modalBody.appendChild(h('p', 'sp-notes', d.materialNotes));
     if (!mats.length && !d.materialNotes) modalBody.appendChild(h('p', 'sp-empty', 'Material details have not been added yet.'));
 
+    // Material in transit (load -> unload / destination)
+    var transit = Array.isArray(d.transit) ? d.transit : [];
+    modalBody.appendChild(h('h3', 'sp-sec-h', 'Material in transit (load \u2192 unload)'));
+    if (transit.length) {
+      var trw = h('div', 'sp-tablewrap');
+      var trt = h('table', 'sp-mat-table');
+      var trhead = document.createElement('thead');
+      var trhr = document.createElement('tr');
+      ['Material / item', 'Loaded from', 'Destination (unload)', 'Vehicle no.', 'Transporter / driver', 'Dispatch', 'Expected arrival', 'Status', 'Route / other info'].forEach(function (t) { trhr.appendChild(h('th', null, t)); });
+      trhead.appendChild(trhr);
+      trt.appendChild(trhead);
+      var trbody = document.createElement('tbody');
+      transit.forEach(function (t) {
+        var tr = document.createElement('tr');
+        function td2(val, cls) { tr.appendChild(h('td', cls || null, val || '\u2014')); }
+        td2(t.material); td2(t.loadedFrom); td2(t.destination); td2(t.vehicleNumber); td2(t.transporter); td2(t.dispatchDate); td2(t.expectedDate); td2(t.status); td2(t.notes);
+        trbody.appendChild(tr);
+      });
+      trt.appendChild(trbody);
+      trw.appendChild(trt);
+      modalBody.appendChild(trw);
+    }
+    if (d.transitNotes) modalBody.appendChild(h('p', 'sp-notes', d.transitNotes));
+    if (!transit.length && !d.transitNotes) modalBody.appendChild(h('p', 'sp-empty', 'Material transit details have not been added yet.'));
+
     // Workers (names only)
     var ws = Array.isArray(d.workers) ? d.workers : [];
     modalBody.appendChild(h('h3', 'sp-sec-h', 'Workers on site'));

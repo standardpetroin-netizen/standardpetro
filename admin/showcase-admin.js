@@ -128,6 +128,8 @@
     if (v.clientName) bits.push('client');
     var m = Array.isArray(v.materials) ? v.materials.length : 0;
     if (m) bits.push(m + ' material' + (m > 1 ? 's' : ''));
+    var trn = Array.isArray(v.transit) ? v.transit.length : 0;
+    if (trn) bits.push(trn + ' transit row' + (trn > 1 ? 's' : ''));
     var w = Array.isArray(v.workers) ? v.workers.length : 0;
     if (w) bits.push(w + ' worker' + (w > 1 ? 's' : ''));
     if (v.materialNotes) bits.push('notes');
@@ -370,6 +372,43 @@
     return tr;
   }
 
+  function transitRow(t) {
+    t = t || {};
+    var tr = h('tr');
+    function cellInput(ph, val, type) {
+      var td = document.createElement('td');
+      var i = document.createElement('input');
+      i.type = type || 'text';
+      i.placeholder = ph;
+      i.value = val || '';
+      i.style.width = '100%';
+      i.style.padding = '7px 8px';
+      i.style.font = 'inherit';
+      i.style.fontSize = '13px';
+      i.style.border = '1px solid #b3b3b3';
+      i.style.borderRadius = '2px';
+      td.appendChild(i);
+      return td;
+    }
+    tr.appendChild(cellInput('Material / item', t.material));
+    tr.appendChild(cellInput('Loaded from (pickup)', t.loadedFrom));
+    tr.appendChild(cellInput('Destination (unload)', t.destination));
+    tr.appendChild(cellInput('Vehicle no.', t.vehicleNumber));
+    tr.appendChild(cellInput('Transporter / driver', t.transporter));
+    tr.appendChild(cellInput('Dispatch date', t.dispatchDate, 'text'));
+    tr.appendChild(cellInput('Expected arrival', t.expectedDate, 'text'));
+    tr.appendChild(cellInput('Status (In transit / Reached / Delivered)', t.status));
+    tr.appendChild(cellInput('Route / any other info', t.notes));
+    var tdX = document.createElement('td');
+    var x = h('button', 'ms-btn ms-btn-sec sm', '\u00d7');
+    x.type = 'button';
+    x.title = 'Remove row';
+    x.addEventListener('click', function () { tr.parentNode.removeChild(tr); });
+    tdX.appendChild(x);
+    tr.appendChild(tdX);
+    return tr;
+  }
+
   function closeEditor() {
     if (modal) { modal.hidden = true; document.body.style.overflow = ''; }
   }
@@ -450,6 +489,33 @@
     notes.value = v.materialNotes || '';
     form.appendChild(field('Material notes (deep details)', notes));
 
+    form.appendChild(h('h3', 'sp-sec-h', 'Material in transit (load \u2192 unload / destination)'));
+    var ttw = h('div', 'pt-tablewrap');
+    var ttable = h('table', 'pt-table');
+    ttable.style.minWidth = '1300px';
+    var tthead = document.createElement('thead');
+    var ttrh = document.createElement('tr');
+    ['Material / item', 'Loaded from (pickup)', 'Destination (unload)', 'Vehicle no.', 'Transporter / driver', 'Dispatch date', 'Expected arrival', 'Status', 'Route / any other info', ''].forEach(function (t) { ttrh.appendChild(h('th', null, t)); });
+    tthead.appendChild(ttrh);
+    ttable.appendChild(tthead);
+    var ttbody = document.createElement('tbody');
+    (Array.isArray(v.transit) ? v.transit : []).forEach(function (t) { ttbody.appendChild(transitRow(t)); });
+    ttable.appendChild(ttbody);
+    ttw.appendChild(ttable);
+    form.appendChild(ttw);
+    var addTransit = h('button', 'ms-btn ms-btn-sec sm', '+ Add transit row');
+    addTransit.type = 'button';
+    addTransit.style.marginTop = '8px';
+    addTransit.addEventListener('click', function () { ttbody.appendChild(transitRow()); });
+    form.appendChild(addTransit);
+
+    var transitNotes = document.createElement('textarea');
+    transitNotes.name = 'transitNotes';
+    transitNotes.rows = 3;
+    transitNotes.placeholder = 'Any other transit info: total trips, freight terms, e-way bill / LR no., halts, unloading contact, remaining quantity to reach site, etc.';
+    transitNotes.value = v.transitNotes || '';
+    form.appendChild(field('Transit notes (all other info)', transitNotes));
+
     form.appendChild(h('h3', 'sp-sec-h', 'Workers on site (names only)'));
     var workers = document.createElement('textarea');
     workers.name = 'workers';
@@ -490,6 +556,16 @@
         };
         if (row.name || row.specification || row.brand || row.quantity || row.remarks) mats.push(row);
       });
+      var transit = [];
+      [].slice.call(ttbody.querySelectorAll('tr')).forEach(function (tr) {
+        var ins = tr.querySelectorAll('input');
+        var row = {
+          material: ins[0].value.trim(), loadedFrom: ins[1].value.trim(), destination: ins[2].value.trim(),
+          vehicleNumber: ins[3].value.trim(), transporter: ins[4].value.trim(), dispatchDate: ins[5].value.trim(),
+          expectedDate: ins[6].value.trim(), status: ins[7].value.trim(), notes: ins[8].value.trim()
+        };
+        if (row.material || row.loadedFrom || row.destination || row.vehicleNumber || row.transporter || row.notes) transit.push(row);
+      });
       var payload = {
         title: fm.title.value.trim(),
         location: fm.location.value.trim(),
@@ -503,6 +579,8 @@
         siteAddress: fm.siteAddress.value.trim(),
         materials: mats,
         materialNotes: notes.value.trim(),
+        transit: transit,
+        transitNotes: transitNotes.value.trim(),
         workers: workers.value.split(/[\n,;]+/).map(function (s) { return s.trim(); }).filter(Boolean)
       };
       if (youtubeUrl) payload.youtubeUrl = youtubeUrl;
