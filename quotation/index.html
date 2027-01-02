@@ -46,6 +46,7 @@
         <label>Mobile number<input name="mobile" inputmode="tel" required autocomplete="tel"></label>
         <label>Email<input name="email" type="email" required autocomplete="email"></label>
         <label>SAP code (optional)<input name="sapCode"></label>
+        <label>Quotation date<input type="date" name="date" id="q-date"></label>
       </div>
       <label class="full">Site address<textarea name="address" rows="3" required></textarea></label>
     </fieldset>
@@ -72,6 +73,9 @@
   var cfg = null, companies = [], selected = '', calc = null;
   var $ = function (id) { return document.getElementById(id); };
   var money = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); };
+  /* company logos, shown beside each choice and printed on the PDF */
+  var LOGO = { iocl: '/assets/media/logos/iocl.png', hpcl: '/assets/media/logos/hpcl.png', bpcl: '/assets/media/logos/bpcl.png',
+    jiobp: '/assets/media/logos/jiobp.png', nayara: '/assets/media/logos/nayara.png', adani: '/assets/media/logos/adanitotalgas.png' };
 
   function setStatus(msg, kind) {
     var el = $('q-status');
@@ -86,7 +90,7 @@
     box.innerHTML = '';
     companies.forEach(function (c, i) {
       var id = 'co-' + c.id;
-      var logo = (c.logoUrl || '').replace(/^http:/, 'https:');
+      var logo = (c.logoUrl || LOGO[c.id] || '').replace(/^http:/, 'https:');
       var wrap = document.createElement('label');
       wrap.className = 'ms-radio';
       wrap.innerHTML = '<input type="radio" name="companyId" id="' + id + '" value="' + c.id + '"' + (i === 0 ? ' checked' : '') + '>' +
@@ -156,6 +160,10 @@
       var pdf = d.data && (d.data.pdfUrl || d.data.pdf || d.data.quotationPdf);
       setStatus('Quotation submitted. Our team will confirm it on ' + (data.mobile || 'your number') + '.', 'ok');
       var doc = Object.assign({}, calc, data, d.data || {});
+      if (data.date && (d.data && (d.data.id || d.data.publicToken))) {
+        fetch(API + '/quoteStamp', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: d.data.id, publicToken: d.data.publicToken, date: data.date }) }).catch(function () {});
+      }
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ms-btn';
@@ -188,4 +196,5 @@
 <script src="/theme/quote-pdf.js"></script>
 <script src="/theme/ms.js" defer></script>
 <script src="/theme/pulse.js" defer></script>
+<script>var qd=document.getElementById("q-date");if(qd&&!qd.value){var n=new Date();qd.value=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");}</script>
 </body></html>

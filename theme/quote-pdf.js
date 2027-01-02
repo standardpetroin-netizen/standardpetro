@@ -204,10 +204,17 @@
 
     /* Ref / Date row */
     doc.text(X0, y - 6, 'Ref :-  ' + (ref || 'on request'), true, 9.4);
-    doc.textRight(X1, y - 6, 'Date ' + dateStr(d.createdAt || d.date), true, 9.4);
+    doc.textRight(X1, y - 6, 'Date ' + dateStr(d.date || d.createdAt), true, 9.4);
     if (d.ratesAsOn) doc.textRight(X1, y - 18, 'Rates as on ' + dateStr(d.ratesAsOn), false, 7.6, 0.4);
     doc.centerW(PW / 2, y + 4, (d.companyLabel || '').toUpperCase(), true, 11, '0.075 0.133 0.235');
     y -= 30;
+
+    /* logo of the company the client selected, top right of the client block */
+    var lg = (LH && LH.logos) ? LH.logos[d.companyId] : null;
+    if (lg) {
+      var lw2 = Math.min(132, 30 * lg.w / lg.h), lh2 = lw2 * lg.h / lg.w;
+      doc.image('Im4', X1 - lw2, y - lh2 + 10, lw2, lh2);
+    }
 
     /* To block */
     var clientName = d.petrolPumpName || d.clientName || 'Client';
@@ -408,7 +415,7 @@
     } else { y -= 40; }
     doc.centerW(PW / 2 + 40, y, 'For- STANDARD PETRO INDIA PVT.LTD.', true, 9.2, '0 0 0');
 
-    return assemble(doc.pages);
+    return assemble(doc.pages, d.companyId);
   }
 
   /* ---------- file assembly ---------- */
@@ -424,17 +431,19 @@
     return out;
   }
 
-  function assemble(pages) {
+  function assemble(pages, companyId) {
     var n = pages.length;
-    /* objects: 1 catalog, 2 pages, 3 F1, 4 F2, 5 Im1, 6 Im2, 7 Im3, then page+content pairs */
+    /* objects: 1 catalog, 2 pages, 3 F1, 4 F2, 5 Im1, 6 Im2, 7 Im3, 8 Im4 (company logo), then page+content pairs */
     var imgs = [];
     var resX = '';
     if (LH && LH.letterhead) { imgs.push({ id: 5, name: 'Im1', a: LH.letterhead }); }
     if (LH && LH.stamp) { imgs.push({ id: 6, name: 'Im2', a: LH.stamp }); }
     if (LH && LH.icici) { imgs.push({ id: 7, name: 'Im3', a: LH.icici }); }
+    var lgA = (LH && LH.logos) ? LH.logos[companyId || ''] : null;
+    if (lgA) { imgs.push({ id: 8, name: 'Im4', a: lgA }); }
     imgs.forEach(function (im) { resX += '/' + im.name + ' ' + im.id + ' 0 R '; });
 
-    var firstPageObj = 8;
+    var firstPageObj = 9;   /* 5 to 8 are images (letterhead, stamp, ICICI, company logo) */
     var kids = [];
     for (var i = 0; i < n; i++) kids.push((firstPageObj + i * 2) + ' 0 R');
 
@@ -455,8 +464,8 @@
     obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
     obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
     obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-    /* keep object ids 5 to 7 even when an image is missing, so page objects never shift */
-    [5, 6, 7].forEach(function (id) {
+    /* keep object ids 5 to 8 even when an image is missing, so page objects never shift */
+    [5, 6, 7, 8].forEach(function (id) {
       var im = null;
       imgs.forEach(function (x) { if (x.id === id) im = x; });
       if (im) {
