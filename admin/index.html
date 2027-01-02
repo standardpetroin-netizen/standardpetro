@@ -18,6 +18,8 @@
     <a class="pt-tab" href="#credits" data-tab="credits">Credits</a>
     <a class="pt-tab" href="#redemptions" data-tab="redemptions">Redemptions</a>
     <a class="pt-tab" href="#leads" data-tab="leads">Leads</a>
+    <a class="pt-tab" href="#live" data-tab="live">Live</a>
+    <a class="pt-tab" href="#projects" data-tab="projects">Projects</a>
   </nav>
   <div class="pt-bar-r">
     <div class="pt-user"><b id="adminName">Admin</b><span>Standard Petro</span></div>
@@ -113,6 +115,192 @@
       </div>
     </section>
 
+
+    <section class="pt-card" id="sec-live">
+      <div class="pt-card-h">
+        <h2 class="pt-card-t">Live on the site</h2>
+        <div class="pt-actions"><span class="pt-chip" id="liveStateChip">Checking…</span></div>
+      </div>
+      <p class="pt-hint" style="padding:0 24px 8px">Paste the YouTube live link, fill in the client and project, then <b>Go live now</b>. It runs on <a href="/live" target="_blank">/live</a> full screen, and a LIVE band appears on the home page while it is on. End it when the work stops: the session keeps these client details and appears in the portfolio by itself.</p>
+
+      <div class="pt-live-now" id="liveNow" hidden>
+        <div>
+          <p class="pt-eyebrow" style="margin:0 0 4px">On air now</p>
+          <b id="liveNowTitle">—</b>
+          <p class="pt-hint" id="liveNowMeta" style="margin:4px 0 0"></p>
+        </div>
+        <div class="pt-actions">
+          <a class="ms-btn ms-btn-sec sm" href="/live" target="_blank" rel="noopener">Open /live</a>
+          <button class="ms-btn sm" id="btnEndLive" type="button">End live</button>
+        </div>
+      </div>
+
+      <form class="pt-form" id="liveForm">
+        <div class="pt-grid2">
+          <label class="pt-field">YouTube link <input name="youtubeUrl" required placeholder="https://www.youtube.com/watch?v=…"/></label>
+          <label class="pt-field">Title shown on the site <input name="title" placeholder="Canopy sheeting, BPCL Indore"/></label>
+          <label class="pt-field">Client name <input name="clientName" placeholder="Himanshu Patel"/></label>
+          <label class="pt-field">Client firm <input name="clientCompany" placeholder="Shree Fuels"/></label>
+          <label class="pt-field">Oil company
+            <select name="oilCompany">
+              <option value="">—</option>
+              <option>IOCL</option><option>BPCL</option><option>HPCL</option><option>Nayara</option>
+              <option>JIO-BP</option><option>Adani Total Gas</option><option>GO Gas</option><option>Other</option>
+            </select>
+          </label>
+          <label class="pt-field">City <input name="city" placeholder="Indore"/></label>
+          <label class="pt-field">Project <input name="projectName" placeholder="240 sqm canopy, RVI fascia"/></label>
+          <label class="pt-field">Filmed on <input name="startedAt" type="date"/></label>
+        </div>
+        <label class="pt-field">Note for the portfolio <textarea name="description" rows="2" placeholder="Sheeting and gutter work, second day on site"></textarea></label>
+        <p class="pt-fielderr" id="liveErr" hidden></p>
+        <div class="pt-actions">
+          <button class="ms-btn" type="submit" id="btnGoLive">Go live now</button>
+          <button class="ms-btn ms-btn-sec" type="button" id="btnAddVideo">Save as past video</button>
+        </div>
+      </form>
+
+      <div class="pt-tablewrap">
+        <table class="pt-table">
+          <thead><tr><th>Filmed</th><th>Session</th><th>Client</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="liveBody"><tr><td colspan="5" class="pt-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pt-card" id="sec-projects">
+      <div class="pt-card-h">
+        <h2 class="pt-card-t">Client projects</h2>
+        <div class="pt-actions"><button class="ms-btn sm" id="pjNewToggle" type="button">New project</button></div>
+      </div>
+      <p class="pt-hint" style="padding:0 24px 10px">Every project gets a private client link (<b>/project/&lt;token&gt;</b>). The material details and the worker list on that page are shown <b>only</b> to the emails you verify here; anyone else sees the project summary and a lock. Worker details stay limited to the name.</p>
+
+      <form class="pt-form" id="pjCreateForm" hidden>
+        <div class="pt-grid2">
+          <label class="pt-field">Project name <input name="title" placeholder="240 sqm canopy, BPCL Indore"/></label>
+          <label class="pt-field">Client name <input name="clientName" placeholder="Himanshu Patel"/></label>
+          <label class="pt-field">Client firm <input name="clientFirm" placeholder="Shree Fuels"/></label>
+          <label class="pt-field">Oil company
+            <select name="oilCompany"><option value="">—</option><option>IOCL</option><option>BPCL</option><option>HPCL</option><option>Nayara</option><option>JIO-BP</option><option>Adani Total Gas</option><option>GO Gas</option><option>Other</option></select>
+          </label>
+          <label class="pt-field">City <input name="city" placeholder="Indore"/></label>
+          <label class="pt-field">Site address <input name="siteAddress" placeholder="AB Road, Indore"/></label>
+          <label class="pt-field">Stage
+            <select name="status"><option>Planning</option><option>Civil work</option><option>Structure</option><option>Sheeting</option><option>Fascia</option><option>Forecourt</option><option>Handover</option><option>On hold</option></select>
+          </label>
+          <label class="pt-field">Progress % <input name="progress" type="number" min="0" max="100" value="0"/></label>
+          <label class="pt-field">Start date <input name="startDate" type="date"/></label>
+          <label class="pt-field">Target handover <input name="targetDate" type="date"/></label>
+        </div>
+        <label class="pt-field">Note for the client <textarea name="notes" rows="2" placeholder="Civil work complete, structure reaching site on Monday"></textarea></label>
+        <div class="pt-actions"><button class="ms-btn" type="submit">Create project</button></div>
+      </form>
+
+      <div class="pt-tablewrap">
+        <table class="pt-table">
+          <thead><tr><th>Project</th><th>Client</th><th>Stage</th><th>Materials</th><th>Access</th><th>Actions</th></tr></thead>
+          <tbody id="pjBody"><tr><td colspan="6" class="pt-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+
+      <div id="pjManage" hidden>
+        <div class="pt-card-h" style="margin-top:26px">
+          <h3 class="pt-card-t" id="pjManageTitle">—</h3>
+          <div class="pt-actions">
+            <a class="ms-btn ms-btn-sec sm" id="pjOpenLink" href="#" target="_blank" rel="noopener">Open client page</a>
+            <button class="ms-btn ms-btn-sec sm" id="pjCopyLink" type="button">Copy client link</button>
+          </div>
+        </div>
+        <p class="pt-hint" id="pjManageMeta" style="padding:0 24px 12px"></p>
+
+        <h4 class="pt-h4">Project details</h4>
+        <form class="pt-form" id="pjSettingsForm">
+          <div class="pt-grid2">
+            <label class="pt-field">Project name <input name="title"/></label>
+            <label class="pt-field">Client name <input name="clientName"/></label>
+            <label class="pt-field">Client firm <input name="clientFirm"/></label>
+            <label class="pt-field">Oil company
+              <select name="oilCompany"><option value="">—</option><option>IOCL</option><option>BPCL</option><option>HPCL</option><option>Nayara</option><option>JIO-BP</option><option>Adani Total Gas</option><option>GO Gas</option><option>Other</option></select>
+            </label>
+            <label class="pt-field">City <input name="city"/></label>
+            <label class="pt-field">Site address <input name="siteAddress"/></label>
+            <label class="pt-field">Stage
+              <select name="status"><option>Planning</option><option>Civil work</option><option>Structure</option><option>Sheeting</option><option>Fascia</option><option>Forecourt</option><option>Handover</option><option>On hold</option></select>
+            </label>
+            <label class="pt-field">Progress % <input name="progress" type="number" min="0" max="100"/></label>
+            <label class="pt-field">Start date <input name="startDate" type="date"/></label>
+            <label class="pt-field">Target handover <input name="targetDate" type="date"/></label>
+          </div>
+          <label class="pt-field">Note for the client <textarea name="notes" rows="2"></textarea></label>
+          <div class="pt-actions"><button class="ms-btn" type="submit">Save project</button></div>
+        </form>
+
+        <h4 class="pt-h4">Material details <span class="pt-hint" style="font-weight:400">— deep BOQ, visible only to verified emails</span></h4>
+        <form class="pt-form" id="pjMatForm">
+          <div class="pt-grid2">
+            <label class="pt-field">Category <input name="category" placeholder="Structure"/></label>
+            <label class="pt-field">Material <input name="item" placeholder="MS column"/></label>
+            <label class="pt-field">Brand <input name="brand" placeholder="JSW"/></label>
+            <label class="pt-field">Specification <input name="spec" placeholder="IS 2062 E250"/></label>
+            <label class="pt-field">Size <input name="size" placeholder="300x300x8 mm"/></label>
+            <label class="pt-field">Unit <input name="unit" placeholder="nos"/></label>
+            <label class="pt-field">Quantity <input name="qty" type="number" step="0.01" min="0"/></label>
+            <label class="pt-field">Rate <input name="rate" type="number" step="0.01" min="0"/></label>
+            <label class="pt-field">Supplier <input name="supplier"/></label>
+            <label class="pt-field">Bill / invoice no <input name="billNo"/></label>
+            <label class="pt-field">Order date <input name="orderDate" type="date"/></label>
+            <label class="pt-field">Delivery date <input name="deliveryDate" type="date"/></label>
+            <label class="pt-field">Delivered qty <input name="deliveredQty" type="number" step="0.01" min="0"/></label>
+            <label class="pt-field">Stored at <input name="location" placeholder="Site store"/></label>
+            <label class="pt-field">Status
+              <select name="status"><option>Ordered</option><option>In transit</option><option>Delivered</option><option>Installed</option><option>Pending</option></select>
+            </label>
+            <label class="pt-field">Remark <input name="remark"/></label>
+          </div>
+          <div class="pt-actions">
+            <button class="ms-btn" type="submit" id="pjMatSubmit">Add material</button>
+            <button class="ms-btn ms-btn-sec" type="button" id="pjMatCancel" hidden>Cancel edit</button>
+          </div>
+        </form>
+        <div class="pt-tablewrap">
+          <table class="pt-table">
+            <thead><tr><th>#</th><th>Material</th><th>Brand · spec</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="pjMatBody"></tbody>
+          </table>
+        </div>
+
+        <h4 class="pt-h4">Workers <span class="pt-hint" style="font-weight:400">— name only, nothing else is shown to the client</span></h4>
+        <form class="pt-form" id="pjWorkerForm">
+          <div class="pt-grid2"><label class="pt-field">Worker name <input name="name" placeholder="Ramesh Yadav"/></label></div>
+          <div class="pt-actions"><button class="ms-btn" type="submit">Add worker</button></div>
+        </form>
+        <div class="pt-tablewrap">
+          <table class="pt-table">
+            <thead><tr><th>#</th><th>Name</th><th>Actions</th></tr></thead>
+            <tbody id="pjWorkerBody"></tbody>
+          </table>
+        </div>
+
+        <h4 class="pt-h4">Who can see materials and workers</h4>
+        <form class="pt-form" id="pjEmailForm">
+          <div class="pt-grid2">
+            <label class="pt-field">Email <input name="email" type="email" placeholder="client@example.com"/></label>
+            <label class="pt-field">Note <input name="note" placeholder="Site owner"/></label>
+          </div>
+          <div class="pt-actions">
+            <button class="ms-btn" type="submit">Add and verify</button>
+            <button class="ms-btn ms-btn-sec" type="button" id="pjEmailAddPending">Add without verifying</button>
+          </div>
+        </form>
+        <div class="pt-tablewrap">
+          <table class="pt-table">
+            <thead><tr><th>Email</th><th>Note</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="pjEmailBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <section class="pt-card" id="sec-leads">
       <div class="pt-card-h"><h2 class="pt-card-t">Leads</h2></div>
       <div class="pt-tablewrap">
@@ -125,5 +313,6 @@
   </div>
 </main>
 <script src="/admin/admin.js"></script>
+<script src="/admin/projects.js"></script>
 </body>
 </html>

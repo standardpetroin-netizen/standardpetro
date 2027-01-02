@@ -5,3 +5,4 @@ Allow: /
 Content-Signal: search=yes, ai-train=no
 
 Sitemap: https://standardpetro.in/sitemap.xml
+Disallow: /project/

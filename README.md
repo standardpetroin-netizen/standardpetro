@@ -24,6 +24,8 @@ every page: `theme/ms.css`. No webfont requests, no gradients, no photo hero.
 | `/channel-partner` | `channel-partner/index.html` |
 | `/our-team` | `our-team/index.html` |
 | `/contact` | `contact/index.html` (form posts to the `siteLead` function) |
+| `/live` | `live/index.html` (live site feed + past sessions) |
+| `/project/<token>` | `project/index.html` (client project page, material + worker details for verified emails) |
 
 ## Channel Partner portal (static, new design)
 
@@ -60,6 +62,84 @@ redemption requests (approve, reject, mark paid) and assigns leads to partners.
 The partner dashboard now carries a "Credits & redemption" card: available credit, earned
 and redeemed totals, the credit ledger, a redemption request form (withdrawal, renovation
 or products) and the status of earlier requests.
+
+## Live from site (YouTube) and the video archive
+
+A crew on a site can be shown on the website as it works. The admin panel enters the
+YouTube link; the site shows it on `/live` (with a Full screen button) and a red LIVE band
+appears on the home page while it is on. When the admin ends the session, the video is
+archived and the portfolio lists it by itself, with the client details that were typed in.
+
+| Where | What it does |
+| --- | --- |
+| `/admin` -> **Live** tab | paste the YouTube link, client name, client firm, oil company, city, project, date and a note; **Go live now**, **End live**, **Save as past video**, **Delete** |
+| `/live` | the player while live, otherwise "No live work right now" plus the last session; under it, every past session |
+| `/portfolio` | "Latest from site": archived sessions as cards with client, oil company, city and date, click to play in a modal; the three hand-picked videos stay under "Featured videos" |
+| `/` (home) | the LIVE band under the header, only while a session is on air |
+
+Files: `live/index.html`, `theme/live.js` (strip, player, archive, modal), `theme/live.css`,
+the admin section `#sec-live` in `admin/index.html` + `admin/admin.js`.
+
+Storage and the API live in this agent's Base44 app, because the partner app
+(`superagent-2379cc25`) is not part of this repo's tooling:
+
+| Function | Used for |
+| --- | --- |
+| `liveApi` (`https://superagent-c0b0a9a4.base44.app/functions/liveApi`) | `public` (no token: `{live, videos}`), `adminList`, `start`, `end`, `addVideo`, `update`, `remove` |
+
+Entity `LiveSession`: `status` (`live` / `ended`), `youtubeId`, `youtubeUrl`, `title`,
+`clientName`, `clientCompany`, `oilCompany`, `city`, `projectName`, `description`,
+`thumbnail`, `startedAt`, `endedAt`, `showInPortfolio`, `addedBy`.
+
+Behaviour worth knowing:
+
+- **One live session at a time.** Going live closes whatever was on air.
+- **Admin identity is unchanged.** `liveApi` checks the token against the partner app's
+  `adminApi`, so the existing `/admin/login` session is the only sign in.
+- **A forgotten session closes itself.** A `live` record older than 12 hours is treated as
+  finished on the next page load, so a dead player cannot sit on the site for days.
+- **Thumbnails and titles come from YouTube** (`oembed`, no API key) when the admin leaves
+  the title empty.
+- **Nothing is stored twice.** The archive reads the same records the admin panel writes;
+  deleting a session removes it from `/live` and the portfolio.
+
+## Client projects: material details and the crew
+
+Each site gets one project record. The admin fills the deep material list, the worker
+names and the emails allowed to see them. The client opens a private link, enters their
+email, and sees the material sheet and the crew only if that email is verified. Anyone
+else sees the project summary and a lock. Worker details are the name only, nothing else.
+
+| Where | What it does |
+| --- | --- |
+| `/admin` -> **Projects** tab | create a project, copy its client link, edit the project details, add/edit/delete material lines, add/remove worker names, add an email and verify or revoke it |
+| `/project/<token>` | project summary and progress for everyone; material sheet (17 columns, totals, delivered vs ordered) and the crew names only after the email is verified; Print / save PDF button |
+
+Material line fields: category, material, brand, specification, size, quantity, unit,
+rate, amount (qty x rate), supplier, bill / invoice number, order date, delivery date,
+delivered quantity, stored at, status (Ordered, In transit, Delivered, Installed,
+Pending) and a remark.
+
+Backend (same Base44 app as the live feed):
+
+| Function | Used for |
+| --- | --- |
+| `projectApi` (`https://superagent-c0b0a9a4.base44.app/functions/projectApi`) | `view` (no token: `{ token, email }` -> summary always, materials + workers only when verified), `adminList`, `create`, `update`, `remove`, `addMaterial`, `updateMaterial`, `removeMaterial`, `addWorker`, `removeWorker`, `addEmail`, `setEmailVerified`, `removeEmail` |
+
+Entity `SiteProject`: `token`, `title`, `clientName`, `clientFirm`, `oilCompany`, `city`,
+`siteAddress`, `status`, `startDate`, `targetDate`, `progress`, `notes`, `materials[]`,
+`workers[]` (name only), `accessEmails[]` (`email`, `verified`, `note`, `verifiedOn`).
+
+Rules worth knowing:
+
+- **The gate is on the server.** `view` strips `materials` and `workers` from the response
+  unless the email matches a `verified: true` entry for that project, so nothing leaks in
+  the page source. Matching is case-insensitive.
+- **One sign in still.** Admin actions are checked against the partner app's `adminApi`
+  token, the same session `/admin/login` already gives.
+- **The link is private.** `/project/<token>` is `noindex` and disallowed in `robots.txt`;
+  the page also remembers the visitor's email in local storage so they do not retype it.
+- **Printing.** The Print / save PDF button prints the material sheet and the crew only.
 
 ## Quotation PDF (generated in the browser)
 
