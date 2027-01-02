@@ -42,13 +42,18 @@
     <fieldset class="ms-fs">
       <legend class="ms-legend">3. Site details</legend>
       <div class="ms-fields">
-        <label>Petrol pump name<input name="petrolPumpName" required autocomplete="organization"></label>
-        <label>Mobile number<input name="mobile" inputmode="tel" required autocomplete="tel"></label>
-        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        <label id="w-pump">Petrol pump name<input name="petrolPumpName" id="q-pump" required autocomplete="organization"></label>
+        <label id="w-mobile">Mobile number<input name="mobile" id="q-mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required autocomplete="tel" placeholder="10 digits"></label>
+        <label id="w-email">Email<input name="email" id="q-email" type="email" required autocomplete="email" placeholder="name@gmail.com"></label>
         <label>SAP code (optional)<input name="sapCode"></label>
         <label>Quotation date<input type="date" name="date" id="q-date"></label>
       </div>
-      <label class="full">Site address<textarea name="address" rows="3" required></textarea></label>
+      <p class="ms-small">Mobile must be 10 digits starting 6 to 9, and the email must be your own working ID: the quotation and our call-back go there.</p>
+      <p class="ms-field-err" id="e-mobile" hidden></p>
+      <p class="ms-field-err" id="e-email" hidden></p>
+      <label class="full" id="w-address">Site address<textarea name="address" id="q-address" rows="3" required placeholder="Pump name, road, city, district, PIN"></textarea></label>
+      <p class="ms-field-err" id="e-address" hidden></p>
+      <input type="text" name="hp" id="q-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     </fieldset>
 
     <div class="ms-cta">
@@ -76,6 +81,98 @@
   /* company logos, shown beside each choice and printed on the PDF */
   var LOGO = { iocl: '/assets/media/logos/iocl.png', hpcl: '/assets/media/logos/hpcl.png', bpcl: '/assets/media/logos/bpcl.png',
     jiobp: '/assets/media/logos/jiobp.png', nayara: '/assets/media/logos/nayara.png', adani: '/assets/media/logos/adanitotalgas.png' };
+
+  /* enquiry notification: the details go to standardpetro.in@gmail.com as soon as the
+     estimate is calculated, and again on submit only if that first mail did not go */
+  var NOTIFY = 'https://superagent-44c8ecf8.base44.app/functions/quoteLead';
+  var sent = {}, notified = false;
+  var TYPO = { 'gmail.con': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmail.comm': 'gmail.com',
+    'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.in': 'gmail.com',
+    'yahoo.con': 'yahoo.com', 'yaho.com': 'yahoo.com', 'yahoo.co.in.net': 'yahoo.co.in',
+    'hotmai.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlook.con': 'outlook.com', 'rediff.con': 'rediffmail.com' };
+  var DISPOSABLE = ['mailinator.com', 'tempmail.com', 'temp-mail.org', '10minutemail.com', 'guerrillamail.com',
+    'sharklasers.com', 'trashmail.com', 'getnada.com', 'dispostable.com', 'fakeinbox.com', 'maildrop.cc',
+    'throwawaymail.com', 'spam4.me', 'mohmal.com', 'yopmail.com', 'tempmail.net', 'mailnesia.com'];
+
+  /* 9876543210, +91 98765 43210, 098765 43210 -> 9876543210 */
+  function normaliseMobile(v) {
+    var d = String(v || '').replace(/\D/g, '');
+    if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+    if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+    return d;
+  }
+  function mobileError(v) {
+    var d = normaliseMobile(v);
+    if (!d) return 'Enter your 10-digit mobile number.';
+    if (d.length !== 10) return 'Mobile number must be exactly 10 digits.';
+    if (!/^[6-9]/.test(d)) return 'Mobile number must start with 6, 7, 8 or 9.';
+    return '';
+  }
+  function emailError(v) {
+    var t = String(v || '').trim().toLowerCase();
+    if (!t) return 'Enter your email ID.';
+    if (!/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(t)) return 'Enter a valid email ID like name@gmail.com.';
+    var dom = t.split('@')[1] || '';
+    if (TYPO[dom]) return 'Did you mean ' + t.split('@')[0] + '@' + TYPO[dom] + '?';
+    if (DISPOSABLE.indexOf(dom) >= 0) return 'Please use a real email ID, temporary inboxes are not accepted.';
+    if (/\.(con|cm|cpm|om|co1|comm)$/.test(dom)) return 'That email domain looks mistyped, please check it.';
+    return '';
+  }
+  function showFieldErr(field, msg) {
+    var wrap = $('w-' + field), err = $('e-' + field);
+    if (wrap) wrap.classList.toggle('invalid', !!msg);
+    if (err) { err.textContent = msg || ''; err.hidden = !msg; }
+    return !msg;
+  }
+  function checkDetails() {
+    var ok = true, first = null;
+    if (!String($('q-pump').value || '').trim()) { showFieldErr('pump', 'Petrol pump name is required.'); first = first || 'q-pump'; ok = false; }
+    else showFieldErr('pump', '');
+    var me = mobileError($('q-mobile').value);
+    if (!showFieldErr('mobile', me)) { first = first || 'q-mobile'; ok = false; }
+    var ee = emailError($('q-email').value);
+    if (!showFieldErr('email', ee)) { first = first || 'q-email'; ok = false; }
+    var addr = String($('q-address').value || '').trim();
+    if (addr.length < 10) { showFieldErr('address', 'Enter the full site address (road, city, district, PIN).'); first = first || 'q-address'; ok = false; }
+    else showFieldErr('address', '');
+    if (!ok) {
+      if (first && $(first)) { $(first).focus(); $(first).scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      setStatus('Please correct the highlighted details.', 'err');
+    }
+    return ok;
+  }
+  function notifyOffice(stage, serial) {
+    var f = new FormData($('q-form'));
+    var data = Object.fromEntries(f.entries());
+    var payload = {
+      stage: stage,
+      petrolPumpName: String(data.petrolPumpName || '').trim(),
+      mobile: normaliseMobile(data.mobile),
+      email: String(data.email || '').trim().toLowerCase(),
+      address: String(data.address || '').trim(),
+      sapCode: String(data.sapCode || '').trim(),
+      companyId: selected,
+      companyLabel: (calc && calc.companyLabel) || '',
+      width: calc && calc.width, length: calc && calc.length, area: calc && calc.area,
+      columnQty: calc && calc.columnQty, subtotal: calc && calc.subtotal, gstRate: calc && calc.gstRate,
+      gstAmount: calc && calc.gstAmount, grandTotal: calc && calc.grandTotal,
+      lineItems: (calc && calc.lineItems) || [],
+      serialNumber: serial || '',
+      page: location.href,
+      hp: String(data.hp || '')
+    };
+    var key = [stage, payload.mobile, payload.email, payload.area, payload.companyId].join('|');
+    if (sent[key]) return Promise.resolve(true);
+    sent[key] = 1;
+    return fetch(NOTIFY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.success) throw new Error((d && d.message) || 'notification failed');
+        notified = true;
+        return true;
+      })
+      .catch(function () { delete sent[key]; return false; });
+  }
 
   function setStatus(msg, kind) {
     var el = $('q-status');
@@ -125,10 +222,31 @@
     $('q-area').textContent = (data.area || '') + ' sq m · ' + (data.columnQty || '') + ' columns';
   }
 
+  /* the mobile box only takes digits, and a pasted +91 / 0 prefix is cleaned up on blur */
+  $('q-mobile').addEventListener('input', function (e) {
+    var v = String(e.target.value || '').replace(/\D/g, '').slice(0, 10);
+    if (v !== e.target.value) e.target.value = v;
+    if ($('e-mobile') && !$('e-mobile').hidden) showFieldErr('mobile', mobileError(v));
+  });
+  $('q-mobile').addEventListener('blur', function (e) {
+    e.target.value = normaliseMobile(e.target.value);
+    if (String(e.target.value || '').trim()) showFieldErr('mobile', mobileError(e.target.value));
+  });
+  $('q-email').addEventListener('blur', function (e) {
+    var t = String(e.target.value || '').trim();
+    e.target.value = t;
+    if (t) showFieldErr('email', emailError(t));
+  });
+  $('q-pump').addEventListener('blur', function (e) { if (String(e.target.value || '').trim()) showFieldErr('pump', ''); });
+  $('q-address').addEventListener('blur', function (e) {
+    if (String(e.target.value || '').trim().length >= 10) showFieldErr('address', '');
+  });
+
   $('q-calc').addEventListener('click', function () {
     var w = parseFloat($('q-width').value), l = parseFloat($('q-length').value);
     if (!w || !l) { setStatus('Enter canopy width and length in metres.', 'err'); return; }
     if (!selected) { setStatus('Choose an oil company first.', 'err'); return; }
+    if (!checkDetails()) return;
     setStatus('Calculating…');
     fetch(API + '/quoteApi', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -138,15 +256,23 @@
       calc = d.data;
       renderLines(calc);
       $('q-send').disabled = false;
-      setStatus('Estimate ready. Fill the site details and submit to get the PDF.', 'ok');
+      setStatus('Estimate ready. Sending your details to Standard Petro…', 'ok');
+      notifyOffice('estimate', '').then(function (ok) {
+        setStatus(ok
+          ? 'Estimate ready. Your details have reached Standard Petro on ' + $('q-mobile').value + '. Submit below to get the quotation PDF.'
+          : 'Estimate ready. We could not email your details just now, they will go with your submission.', ok ? 'ok' : 'err');
+      });
     }).catch(function (e) { setStatus(e.message || 'Calculation failed. Please call +91 7389654447.', 'err'); });
   });
 
   $('q-form').addEventListener('submit', function (e) {
     e.preventDefault();
     if (!calc) { setStatus('Calculate the estimate first.', 'err'); return; }
+    if (!checkDetails()) return;
     var f = e.target, data = Object.fromEntries(new FormData(f).entries());
     data.width = Number(data.width); data.length = Number(data.length);
+    data.mobile = normaliseMobile(data.mobile);
+    data.email = String(data.email || '').trim().toLowerCase();
     data.companyId = selected;
     data.rsmName = (cfg && cfg.rsm && cfg.rsm.name) || 'Standard Petro Website';
     data.rsmMobile = (cfg && cfg.rsm && cfg.rsm.mobile) || '+91 7389654447';
@@ -164,6 +290,8 @@
         fetch(API + '/quoteStamp', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: d.data.id, publicToken: d.data.publicToken, date: data.date }) }).catch(function () {});
       }
+      /* the estimate click already mailed the office; this only covers a failed send */
+      if (!notified) notifyOffice('submitted', (d.data && d.data.serialNumber) || '');
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ms-btn';

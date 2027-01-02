@@ -209,6 +209,9 @@ a:hover{text-decoration:underline}
 .ms-total-row b{color:var(--ink)}
 .ms-err{color:#a4262c}
 .ms-ok{color:#107c10}
+.ms-field-err{color:#a4262c;font-size:12.5px;margin:6px 0 0;font-weight:600}
+.ms-form label.invalid input,.ms-form label.invalid textarea{border-color:#a4262c;background:#fdf7f7}
+.ms-form label.invalid{color:#a4262c}
 @media(max-width:1000px){.ms-quote{grid-template-columns:1fr}.ms-estimate{position:static}}
 
 /* ---- canopy build block ---- */
