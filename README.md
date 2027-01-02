@@ -143,3 +143,13 @@ visitors (it keeps an `sp_vid` id in localStorage). Function sources live in the
 workspace `functions/siteLead.ts` and `functions/siteVisit.ts`. WhatsApp alerts to the
 sales numbers are not wired yet: they need a WhatsApp sender (provider key) or the
 agent's WhatsApp channel.
+
+## Live site stream + verified project video details
+
+Admin panel `/admin` has two new sections:
+
+- **Live & videos** — paste the YouTube live link (watch, youtu.be or channel `/live` URL), add a public title, location and description, then "Go live". While live, the stream appears in a dark live band on the home page and the portfolio page, and on `/live` with a Full screen button that shows only the video. Going live with a new link archives the previous stream automatically; the site player reports when a stream ends, and the scheduled workflow "Archive ended live streams" checks every 5 minutes as a backup. "End live & move to portfolio" ends it manually.
+- **Project videos** — every ended stream lands here automatically as a portfolio video (the three earlier site videos are seeded too). "Add old video" adds any other YouTube video. Each video can carry client details, deep material details (rows for material, specification/grade, brand, qty, unit, remarks plus free material notes) and worker names only. "Details" edits any video.
+- **Verified clients** — visitor emails from the site's "View client & material details" form arrive here as pending. Only emails verified in this section can see client, material and worker details; the check is done on the server and public responses never include those fields.
+
+Backend: Base44 app `superagent-d754d803.base44.app`, function `showcaseApi`, entities `ShowcaseVideo` and `VerifiedClient`. Admin actions are authorised with the existing admin panel token. Front-end: `theme/showcase.js`, `theme/showcase.css`, `live/index.html`, `admin/showcase-admin.js`.

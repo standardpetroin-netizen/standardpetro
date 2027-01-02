@@ -26,6 +26,9 @@ RewriteRule ^estimate/[^/]+/?$ /estimate/index.html [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^partner/.*$ /partner/login [R=302,L]
 
+# Live site stream page (full-screen player)
+RewriteRule ^live/?$ /live/index.html [L]
+
 # Partner admin panel (static pages in the new design)
 RewriteRule ^admin/?$ /admin/index.html [L]
 RewriteRule ^admin/login/?$ /admin/login/index.html [L]
@@ -46,7 +49,7 @@ RewriteRule ^([a-z0-9-]+)/?$ /$1/index.html [L]
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
-  <FilesMatch "^(portal\.css|portal\.js|quote-pdf\.js|rates\.json|login\.js|admin\.js|dashboard\.js|quotation\.js|estimate\.js)$">
+  <FilesMatch "^(portal\.css|portal\.js|quote-pdf\.js|rates\.json|login\.js|admin\.js|showcase-admin\.js|showcase\.js|showcase\.css|dashboard\.js|quotation\.js|estimate\.js)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>

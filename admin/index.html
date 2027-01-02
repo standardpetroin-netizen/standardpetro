@@ -8,6 +8,7 @@
 <link rel="icon" href="/logo.png"/>
 <link rel="stylesheet" href="/theme/ms.css"/>
 <link rel="stylesheet" href="/theme/portal.css"/>
+<link rel="stylesheet" href="/theme/showcase.css"/>
 </head>
 <body>
 <a class="ms-skip" href="#main">Skip to main content</a>
@@ -18,6 +19,8 @@
     <a class="pt-tab" href="#credits" data-tab="credits">Credits</a>
     <a class="pt-tab" href="#redemptions" data-tab="redemptions">Redemptions</a>
     <a class="pt-tab" href="#leads" data-tab="leads">Leads</a>
+    <a class="pt-tab" href="#live" data-tab="live">Live &amp; videos</a>
+    <a class="pt-tab" href="#clients" data-tab="clients">Verified clients</a>
   </nav>
   <div class="pt-bar-r">
     <div class="pt-user"><b id="adminName">Admin</b><span>Standard Petro</span></div>
@@ -122,8 +125,73 @@
         </table>
       </div>
     </section>
+
+    <section class="pt-card" id="sec-live">
+      <div class="pt-card-h">
+        <h2 class="pt-card-t">Live on site (YouTube)</h2>
+        <div class="pt-actions"><a class="ms-btn ms-btn-sec sm" href="/live" target="_blank" rel="noopener">Open /live page</a></div>
+      </div>
+      <p class="pt-hint" style="margin:-4px 0 14px">Paste the YouTube live link while work is running on a site. It shows on the home page and on the full-screen <a href="/live" target="_blank" rel="noopener">/live</a> page. When the stream ends, or when you go live with a new link, the old stream moves into Project videos automatically.</p>
+      <div id="liveNowBox" class="pt-alert info" hidden></div>
+      <form class="pt-form" id="liveForm" novalidate>
+        <div class="pt-grid2">
+          <label class="pt-field">YouTube live link <span class="req">*</span>
+            <input name="youtubeUrl" placeholder="https://www.youtube.com/watch?v=... or https://www.youtube.com/@StandardPetro/live" required/>
+          </label>
+          <label class="pt-field">Public title
+            <input name="title" placeholder="Canopy work at Indore site"/>
+          </label>
+          <label class="pt-field">Location (public)
+            <input name="location" placeholder="Indore, Madhya Pradesh"/>
+          </label>
+          <label class="pt-field">Public description
+            <input name="description" placeholder="What the team is working on right now"/>
+          </label>
+        </div>
+        <p class="pt-fielderr" id="liveErr" hidden></p>
+        <div class="pt-actions"><button class="ms-btn" type="submit">Go live</button></div>
+      </form>
+    </section>
+
+    <section class="pt-card" id="sec-videos">
+      <div class="pt-card-h">
+        <h2 class="pt-card-t">Project videos</h2>
+        <div class="pt-actions"><button class="ms-btn sm" id="btnAddVideo" type="button">Add old video</button></div>
+      </div>
+      <p class="pt-hint" style="margin:-4px 0 14px">Every stream that ends lands here as a portfolio video. Add client details, deep material details and worker names; on the site these stay hidden until a visitor's email is verified.</p>
+      <div class="pt-tablewrap">
+        <table class="pt-table">
+          <thead><tr><th>Title</th><th>YouTube</th><th>Status</th><th>Date</th><th>Details</th><th>Actions</th></tr></thead>
+          <tbody id="videosBody"><tr><td colspan="6" class="pt-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pt-card" id="sec-clients">
+      <div class="pt-card-h"><h2 class="pt-card-t">Verified client emails</h2></div>
+      <p class="pt-hint" style="margin:-4px 0 14px">Only emails verified here can see client details, material details and worker names on the portfolio videos. Everyone else sees them locked. Access requests from the site appear here as pending.</p>
+      <form class="pt-form" id="clientForm" novalidate>
+        <div class="pt-grid2">
+          <label class="pt-field">Client email <span class="req">*</span>
+            <input name="email" type="email" placeholder="client@company.com" required/>
+          </label>
+          <label class="pt-field">Client name <input name="name"/></label>
+          <label class="pt-field">Phone <input name="phone"/></label>
+          <label class="pt-field">Note <input name="note" placeholder="Why this email is verified"/></label>
+        </div>
+        <p class="pt-fielderr" id="clientErr" hidden></p>
+        <div class="pt-actions"><button class="ms-btn" type="submit">Verify email</button></div>
+      </form>
+      <div class="pt-tablewrap">
+        <table class="pt-table">
+          <thead><tr><th>Email</th><th>Name</th><th>Phone</th><th>Status</th><th>Requested</th><th>Actions</th></tr></thead>
+          <tbody id="clientsBody"><tr><td colspan="6" class="pt-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 </main>
 <script src="/admin/admin.js"></script>
+<script src="/admin/showcase-admin.js"></script>
 </body>
 </html>
