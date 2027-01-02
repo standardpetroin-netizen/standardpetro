@@ -1,11 +1,11 @@
 {
-  "version": 4,
+  "version": 5,
   "currency": "INR",
   "gstRate": 0.18,
   "status": "market",
   "effectiveFrom": "2027-01-01",
-  "updatedAt": "2027-01-01T09:12:06+05:30",
-  "updatedBy": "ai-market-rate",
+  "updatedAt": "2027-01-02T16:52:04+05:30",
+  "updatedBy": "owner",
   "market": {
     "asOn": "2027-01-01",
     "packageRatePerSqm": 3999,
@@ -130,6 +130,33 @@
           "to": 540
         }
       }
+    },
+    {
+      "date": "2027-01-02",
+      "by": "owner",
+      "change": "Package rate fixed by owner: Rs 6,500/sqm for every petrol pump, Rs 7,000/sqm for Jio-BP only. Line items follow the 11-line HPCL quotation format."
     }
-  ]
+  ],
+  "packageRates": {
+    "note": "Owner-fixed package rate per sqm of canopy, GST extra. Overrides the market rate for quotations. Set 2 Jan 2027 by the owner from the 12x25 HPCL quotation SPI/HP2026/00611388 (Rs 6,655/sqm).",
+    "default": 6500,
+    "byCompany": {
+      "jiobp": 7000
+    },
+    "asOn": "2027-01-02"
+  },
+  "lineShares": {
+    "note": "Share of the package rate taken by each line, from the real HPCL quotation (300 sqm, Rs 19,96,500). Quantities follow that quotation: lights 24 for 300 sqm, cable 270 rmt, fascia = perimeter, 6 columns.",
+    "structure": 0.4207,
+    "roofing": 0.1052,
+    "ceiling": 0.1202,
+    "lights": 0.0613,
+    "cable": 0.0203,
+    "speakers": 0.0045,
+    "fascia": 0.1075,
+    "columnCladding": 0.0646,
+    "columnSpreader": 0.0631,
+    "logo": 0.0175,
+    "lubeDisplay": 0.015
+  }
 }
